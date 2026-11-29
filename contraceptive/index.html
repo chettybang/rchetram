@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0f172a">
-  <title>Oral Contraceptive (OCP) Switch &amp; Missed Dose Advisor | ChetMed</title>
-  <meta name="description" content="Match oral contraceptives by estrogen/progestin generation and apply CDC Selected Practice Recommendations for missed pills.">
+  <title>Contraceptive Advisor (OCP, LARC, Injectable &amp; Missed Dose) | ChetMed</title>
+  <meta name="description" content="Comprehensive contraceptive selector covering Oral Contraceptives (OCP), IUDs, Implants, Injectables, and CDC Selected Practice Recommendations for missed/late doses.">
   <style>
     :root {
       --bg: #0f172a;
@@ -39,7 +39,7 @@
     }
     .container {
       width: 100%;
-      max-width: 920px;
+      max-width: 960px;
       margin: 0 auto;
     }
     header {
@@ -81,13 +81,13 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     }
 
-    /* Responsive Wrapped/Grid Tabs — Never Clips on iPhone */
+    /* Responsive 3-Tab Switcher — Never Clips on Mobile */
     .tab-bar {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
       background: #0f172a;
-      padding: 6px;
+      padding: 5px;
       border-radius: 12px;
       border: 1px solid var(--card-border);
       margin-bottom: 16px;
@@ -96,13 +96,13 @@
       border: 1px solid transparent;
       background: transparent;
       color: var(--text-muted);
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 700;
-      padding: 10px 8px;
+      padding: 10px 6px;
       border-radius: 9px;
       cursor: pointer;
       text-align: center;
-      line-height: 1.3;
+      line-height: 1.25;
       word-break: break-word;
       transition: all 0.15s ease;
     }
@@ -164,14 +164,14 @@
       margin-bottom: 12px;
     }
 
-    /* Desktop Table Header (Hidden on Mobile so Zero Horizontal Clipping Occurs) */
+    /* Desktop Table Header for Tab 1 (Hidden on Mobile so Zero Horizontal Clipping Occurs) */
     .desktop-table-head {
       display: none;
     }
-    @media (min-width: 740px) {
+    @media (min-width: 780px) {
       .desktop-table-head {
         display: grid;
-        grid-template-columns: 1.05fr 1.35fr 0.75fr 1.35fr 1.5fr;
+        grid-template-columns: 0.95fr 1.25fr 0.7fr 1.2fr 1.9fr;
         gap: 12px;
         padding: 10px 14px;
         border-bottom: 1px solid var(--card-border);
@@ -198,10 +198,10 @@
       gap: 8px;
       min-width: 0;
     }
-    @media (min-width: 740px) {
+    @media (min-width: 780px) {
       .matrix-row {
-        grid-template-columns: 1.05fr 1.35fr 0.75fr 1.35fr 1.5fr;
-        align-items: center;
+        grid-template-columns: 0.95fr 1.25fr 0.7fr 1.2fr 1.9fr;
+        align-items: start;
         gap: 12px;
       }
     }
@@ -212,7 +212,7 @@
       align-items: center;
       gap: 8px;
     }
-    @media (min-width: 740px) {
+    @media (min-width: 780px) {
       .row-top-mobile { display: contents; }
     }
 
@@ -239,9 +239,14 @@
       background: var(--purple-soft);
       color: var(--purple);
     }
+    .gen-badge.warn {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
 
     .ee-pill {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 800;
       color: #ffffff;
       background: #1e293b;
@@ -259,14 +264,23 @@
       line-height: 1.35;
     }
     .prog-col {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
       color: #e2e8f0;
     }
     .note-col {
       font-size: 0.81rem;
       color: var(--text-muted);
-      line-height: 1.4;
+      line-height: 1.45;
+      display: grid;
+      gap: 5px;
+    }
+    .se-line {
+      color: #fde68a;
+      font-size: 0.8rem;
+    }
+    .se-line strong {
+      color: var(--amber);
     }
     .mobile-lbl {
       font-size: 0.7rem;
@@ -275,11 +289,70 @@
       color: var(--text-muted);
       margin-right: 4px;
     }
-    @media (min-width: 740px) {
+    @media (min-width: 780px) {
       .mobile-lbl { display: none; }
     }
 
-    /* Tab 2: Interactive CDC Missed-Pill Result Box */
+    /* Tab 2: LARC & Injectable Cards */
+    .larc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 12px;
+    }
+    .larc-card {
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+    .larc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .larc-title {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+    .larc-active {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+    .spec-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .spec-tag {
+      background: #1e293b;
+      border: 1px solid var(--card-border);
+      color: #e2e8f0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .larc-section {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+      display: grid;
+      gap: 6px;
+    }
+    .larc-section strong.ind-lbl { color: var(--emerald); }
+    .larc-section strong.se-lbl { color: var(--amber); }
+
+    /* Tab 3: Interactive CDC Missed-Pill Result Box */
     .missed-result {
       background: #0f172a;
       border: 1px solid var(--card-border);
@@ -328,17 +401,18 @@
       <span>CDC U.S. MEC / SPR</span>
     </header>
 
-    <h1>Oral Contraceptive (OCP) Switch &amp; Missed Dose Advisor</h1>
-    <p class="subtitle">Match oral contraceptives by estrogen/progestin generation and apply CDC Selected Practice Recommendations for missed pills.</p>
+    <h1>Contraceptive Advisor &amp; Missed Dose Guide</h1>
+    <p class="subtitle">Compare Oral Contraceptive Pills (OCPs), IUDs, Subdermal Implants, and Injectables by clinical profile, FDA indications, side effects, and CDC missed-dose rules.</p>
 
     <div class="panel">
       <div class="tab-bar">
-        <button type="button" class="tab-btn active" id="btnTab1" onclick="switchTab(1)">1. OCP Brand &amp; Component Matcher</button>
-        <button type="button" class="tab-btn" id="btnTab2" onclick="switchTab(2)">2. CDC Missed Dose Advisor</button>
+        <button type="button" class="tab-btn active" id="btnTab1" onclick="switchTab(1)">1. Oral Pills (OCP)</button>
+        <button type="button" class="tab-btn" id="btnTab2" onclick="switchTab(2)">2. Implants, IUDs &amp; Shots</button>
+        <button type="button" class="tab-btn" id="btnTab3" onclick="switchTab(3)">3. CDC Missed Dose</button>
       </div>
 
       <!-- =========================================================================
-           TAB 1: OCP BRAND & COMPONENT MATCHER
+           TAB 1: OCP BRAND & COMPONENT MATCHER (WITH COMMON SIDE EFFECTS)
       ========================================================================== -->
       <div id="panel1" class="tab-panel active">
         <div class="filters-grid">
@@ -376,23 +450,59 @@
           <div>Common Brand Names</div>
           <div>EE Dose</div>
           <div>Progestin &amp; Generation</div>
-          <div>Regimen &amp; Clinical Notes</div>
+          <div>Regimen, Clinical Notes &amp; Side Effects</div>
         </div>
 
         <div class="matrix-list" id="matrixList"></div>
       </div>
 
       <!-- =========================================================================
-           TAB 2: CDC MISSED DOSE ADVISOR
+           TAB 2: IMPLANTABLE, IUD & INJECTABLE CONTRACEPTIVES
       ========================================================================== -->
       <div id="panel2" class="tab-panel">
         <div class="filters-grid">
           <div>
-            <label for="missedPillType" class="field-label">Oral Contraceptive Formulation</label>
+            <label for="larcCategoryFilter" class="field-label">Method Category</label>
+            <select id="larcCategoryFilter" onchange="renderLarcMethods()">
+              <option value="all">All Implants, IUDs &amp; Injectables</option>
+              <option value="lng_iud">Hormonal IUDs (Levonorgestrel IUS)</option>
+              <option value="copper_iud">Non-Hormonal Copper IUDs</option>
+              <option value="implant">Subdermal Implant (Nexplanon)</option>
+              <option value="injectable">Injectable Contraceptives (Depo-Provera)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="larcGoalFilter" class="field-label">Clinical Indication / Patient Priority</label>
+            <select id="larcGoalFilter" onchange="renderLarcMethods()">
+              <option value="all">All Clinical Priorities</option>
+              <option value="hmb">Heavy Menstrual Bleeding / Dysmenorrhea / Anemia</option>
+              <option value="hormone_free">100% Hormone-Free / Zero Systemic Hormones</option>
+              <option value="long_duration">Maximum Duration (5 to 10+ Years)</option>
+              <option value="ec">Emergency Contraception (Within 5 Days)</option>
+              <option value="endo_pain">Endometriosis-Associated Pain</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="goal-callout" id="larcCallout"></div>
+
+        <div class="matrix-heading">Implantable, Intrauterine &amp; Injectable Options</div>
+        <div class="larc-grid" id="larcGrid"></div>
+      </div>
+
+      <!-- =========================================================================
+           TAB 3: CDC MISSED / LATE DOSE ADVISOR
+      ========================================================================== -->
+      <div id="panel3" class="tab-panel">
+        <div class="filters-grid">
+          <div>
+            <label for="missedPillType" class="field-label">Contraceptive Formulation</label>
             <select id="missedPillType" onchange="renderMissedDose()">
               <option value="coc">Combined Oral Contraceptive (COC — Estrogen + Progestin)</option>
               <option value="pop_noreth">Progestin-Only Pill: Norethindrone 0.35 mg / Opill (3-Hr Window)</option>
               <option value="pop_drsp">Progestin-Only Pill: Drospirenone 4 mg / Slynd (24-Hr Window)</option>
+              <option value="depo_late">Injectable: Depo-Provera IM / SubQ (&gt;15 Weeks Late)</option>
             </select>
           </div>
 
@@ -425,6 +535,11 @@
   </div>
 
 <script>
+/**
+ * ============================================================================
+ * TAB 1 DATA: ORAL CONTRACEPTIVE PILLS (OCPs) + COMMON SIDE EFFECTS
+ * ============================================================================
+ */
 const PILL_MATRIX = [
   {
     typeClass: 'COC (4th Gen)',
@@ -434,7 +549,8 @@ const PILL_MATRIX = [
     eeGroup: '10_20',
     progestin: 'Drospirenone 3 mg (4th Gen)',
     goals: ['acne', 'pmdd', 'estrogen_se'],
-    notes: 'Monophasic 24/4 • Anti-androgenic & anti-mineralocorticoid (reduces bloating); FDA-approved for PMDD & acne. Avoid in hyperkalemia/CKD.'
+    notes: 'Monophasic 24/4 • Anti-androgenic & anti-mineralocorticoid (reduces bloating); FDA-approved for PMDD & acne.',
+    sideEffects: 'Unscheduled spotting in cycles 1–3, breast tenderness, mild nausea, headache; hyperkalemia risk if combined with ACEi/ARB/spironolactone or in CKD.'
   },
   {
     typeClass: 'COC (4th Gen)',
@@ -444,7 +560,8 @@ const PILL_MATRIX = [
     eeGroup: '25_35',
     progestin: 'Drospirenone 3 mg (4th Gen)',
     goals: ['acne', 'btb'],
-    notes: 'Monophasic 21/7 • Higher 30 mcg EE improves breakthrough bleeding control while retaining anti-androgenic profile.'
+    notes: 'Monophasic 21/7 • Higher 30 mcg EE improves breakthrough bleeding control while retaining anti-androgenic profile.',
+    sideEffects: 'Nausea, breast tenderness, headache, mood changes; slightly higher VTE risk vs. 2nd-gen levonorgestrel; potassium-sparing warning.'
   },
   {
     typeClass: 'COC (2nd Gen)',
@@ -454,7 +571,8 @@ const PILL_MATRIX = [
     eeGroup: '10_20',
     progestin: 'Levonorgestrel 0.1 mg (2nd Gen)',
     goals: ['first_line', 'estrogen_se'],
-    notes: 'Monophasic 21/7 • Lowest relative VTE risk + low estrogen dose; ideal starter pill for estrogen-sensitive patients.'
+    notes: 'Monophasic 21/7 • Lowest relative VTE risk + low estrogen dose; ideal starter pill for estrogen-sensitive patients.',
+    sideEffects: 'Breakthrough spotting in early cycles (due to 20 mcg EE); mild androgenic effects (oily skin or mild acne in sensitive patients).'
   },
   {
     typeClass: 'COC (2nd Gen)',
@@ -464,7 +582,8 @@ const PILL_MATRIX = [
     eeGroup: '25_35',
     progestin: 'Levonorgestrel 0.15 mg (2nd Gen)',
     goals: ['first_line', 'btb'],
-    notes: 'Monophasic 21/7 • Benchmark first-line COC with lowest VTE risk and strong cycle stability.'
+    notes: 'Monophasic 21/7 • Benchmark first-line COC with lowest VTE risk and strong cycle stability.',
+    sideEffects: 'Mild androgenic side effects (acne, oily skin, unwanted hair growth in predisposed patients), mild nausea, or breast fullness.'
   },
   {
     typeClass: 'COC (3rd Gen)',
@@ -474,7 +593,8 @@ const PILL_MATRIX = [
     eeGroup: '25_35',
     progestin: 'Norgestimate 0.25 mg (3rd Gen)',
     goals: ['first_line', 'acne', 'btb'],
-    notes: 'Monophasic 21/7 • Low androgenicity; top choice for hormonal acne/PCOS and persistent spotting on 20 mcg pills.'
+    notes: 'Monophasic 21/7 • Low androgenicity; top choice for hormonal acne/PCOS and persistent spotting on 20 mcg pills.',
+    sideEffects: 'Estrogen-related nausea, breast tenderness, bloating, or headaches (due to 35 mcg EE); minimal androgenic side effects.'
   },
   {
     typeClass: 'COC (3rd Gen Tri)',
@@ -484,7 +604,8 @@ const PILL_MATRIX = [
     eeGroup: '25_35',
     progestin: 'Norgestimate 0.18/0.215/0.25 mg (3rd Gen)',
     goals: ['acne'],
-    notes: 'Triphasic 21/7 • FDA-approved for acne; step-up progestin dosing (note: monophasic preferred if skipping periods).'
+    notes: 'Triphasic 21/7 • FDA-approved for moderate acne; step-up progestin dosing (monophasic preferred if skipping periods).',
+    sideEffects: 'Breast tenderness, nausea, headache, or mood fluctuations across hormonal phase shifts.'
   },
   {
     typeClass: 'COC (1st Gen)',
@@ -494,7 +615,8 @@ const PILL_MATRIX = [
     eeGroup: '10_20',
     progestin: 'Norethindrone Acetate 1 mg (1st Gen)',
     goals: ['first_line', 'pmdd', 'estrogen_se'],
-    notes: '21/7 or 24/4 + Iron • Short 4-day hormone-free interval (24/4) gives lighter bleeds and fewer withdrawal headaches.'
+    notes: '21/7 or 24/4 + Iron • Short 4-day hormone-free interval (24/4) gives lighter bleeds and fewer withdrawal headaches.',
+    sideEffects: 'Unscheduled spotting or absent withdrawal bleeds (amenorrhea), mild breast tenderness, or mild GI upset from ferrous fumarate placebo tabs.'
   },
   {
     typeClass: 'COC (1st Gen Ultra-Low)',
@@ -504,7 +626,8 @@ const PILL_MATRIX = [
     eeGroup: '10_20',
     progestin: 'Norethindrone Acetate 1 mg (1st Gen)',
     goals: ['estrogen_se'],
-    notes: '24/2/2 Biphasic • Lowest available estrogen dose in U.S.; ideal for severe nausea/mastalgia or perimenopause (spotting common early).'
+    notes: '24/2/2 Biphasic • Lowest available estrogen dose in U.S.; ideal for severe nausea/mastalgia or perimenopause.',
+    sideEffects: 'Frequent unscheduled breakthrough bleeding/spotting during cycles 1–3 and absent withdrawal bleeds (~40–50% of users).'
   },
   {
     typeClass: 'COC (Extended 84/7)',
@@ -514,7 +637,8 @@ const PILL_MATRIX = [
     eeGroup: '25_35',
     progestin: 'Levonorgestrel 0.1–0.15 mg (2nd Gen)',
     goals: ['extended', 'pmdd'],
-    notes: '84/7 or 365-Day • Suppresses menses for menorrhagia, dysmenorrhea, endometriosis, or menstrual migraine without aura.'
+    notes: '84/7 or 365-Day • Suppresses menses for menorrhagia, dysmenorrhea, endometriosis, or menstrual migraine without aura.',
+    sideEffects: 'Unscheduled breakthrough bleeding/spotting during the first 1–2 extended 91-day cycles (decreases substantially with continued use).'
   },
   {
     typeClass: 'POP (4th Gen)',
@@ -524,7 +648,8 @@ const PILL_MATRIX = [
     eeGroup: '0',
     progestin: 'Drospirenone 4 mg (4th Gen POP)',
     goals: ['pop_only', 'acne', 'extended'],
-    notes: '24/4 Active/Placebo • Estrogen-free with a forgiving 24-hour missed-pill window and anti-androgenic benefit; avoid in hyperkalemia/CKD.'
+    notes: '24/4 Active/Placebo • Estrogen-free with a forgiving 24-hour missed-pill window and anti-androgenic benefit.',
+    sideEffects: 'Irregular/unscheduled spotting or amenorrhea, acne, headache, breast tenderness, and mild hyperkalemia risk in CKD/ACEi/ARB use.'
   },
   {
     typeClass: 'POP (1st/2nd Gen)',
@@ -534,12 +659,13 @@ const PILL_MATRIX = [
     eeGroup: '0',
     progestin: 'Norethindrone 0.35 mg / Norgestrel 0.075 mg',
     goals: ['pop_only'],
-    notes: '28 Active Pills (No Placebo) • Safe in migraine w/ aura, HTN, VTE, and immediate postpartum breastfeeding; strict 3-hour daily window.'
+    notes: '28 Active Pills (No Placebo) • Safe in migraine w/ aura, HTN, VTE, and immediate postpartum breastfeeding; strict 3-hr window.',
+    sideEffects: 'Frequent irregular menstrual bleeding/spotting (~40–50%), mild acne/oily skin, breast tenderness, and headache.'
   }
 ];
 
 const GOAL_NOTES = {
-  all: '<strong>All Formulations:</strong> Filter by clinical goal or Ethinyl Estradiol (EE) strength above to narrow choices.',
+  all: '<strong>All Formulations:</strong> Filter by clinical goal or Ethinyl Estradiol (EE) strength above to compare brands, regimens, and reported side effects.',
   first_line: '<strong>First-Line Starter:</strong> Monophasic 20–30 mcg EE with 2nd-gen levonorgestrel offers the lowest relative VTE risk; norgestimate is preferred if mild acne is present.',
   acne: '<strong>Acne / Hirsutism / PCOS:</strong> Ethinyl estradiol raises SHBG (lowering free testosterone), paired with low-androgen (norgestimate) or anti-androgenic (drospirenone) progestins.',
   pmdd: '<strong>PMDD / Premenstrual Mood:</strong> 24/4 regimens (Yaz, Loestrin 24 Fe) or continuous pills minimize estrogen-withdrawal mood swings and bloating.',
@@ -549,6 +675,127 @@ const GOAL_NOTES = {
   pop_only: '<strong>Estrogen Contraindicated (U.S. MEC Cat 1–2):</strong> Safe in migraine with aura, hypertension, VTE history, smoker ≥35, and breastfeeding.'
 };
 
+/**
+ * ============================================================================
+ * TAB 2 DATA: IMPLANTABLE, IUD & INJECTABLE CONTRACEPTIVES
+ * ============================================================================
+ */
+const LARC_METHODS = [
+  {
+    name: 'Mirena IUD',
+    active: 'Levonorgestrel 52 mg Intrauterine System (20 mcg/day initial release)',
+    category: 'lng_iud',
+    badgeClass: 'pop',
+    badgeText: 'Hormonal IUD (8 Yr)',
+    specs: ['8 Yrs Contraception', '5 Yrs Heavy Menses', '>99.8% Efficacy', 'Estrogen-Free'],
+    priorities: ['hmb', 'long_duration', 'ec'],
+    indications: 'FDA-approved for pregnancy prevention up to 8 years and treatment of heavy menstrual bleeding (HMB) for up to 5 years in IUD users. Also widely used off-label for endometriosis/adenomyosis pain, endometrial hyperplasia protection, and emergency contraception within 5 days (CDC SPR).',
+    sideEffects: 'Irregular bleeding/spotting during the first 3–6 months followed by marked hypomenorrhea or amenorrhea (~20% at 1 yr, ~40% at 2 yrs), transient post-insertion cramping, functional ovarian cysts, and mild hormonal acne or headache.'
+  },
+  {
+    name: 'Liletta IUD',
+    active: 'Levonorgestrel 52 mg Intrauterine System (20.1 mcg/day initial release)',
+    category: 'lng_iud',
+    badgeClass: 'pop',
+    badgeText: 'Hormonal IUD (8 Yr)',
+    specs: ['8 Yrs Contraception', '52 mg LNG Reservoir', '>99.8% Efficacy', 'Estrogen-Free'],
+    priorities: ['hmb', 'long_duration', 'ec'],
+    indications: 'FDA-approved for pregnancy prevention up to 8 years across nulliparous and parous patients regardless of BMI. Off-label uses mirror Mirena (heavy menstrual bleeding, dysmenorrhea, endometrial protection, and 5-day emergency contraception).',
+    sideEffects: 'Unscheduled spotting/bleeding in the first 3–6 months transitioning to light bleeding or amenorrhea (~19% at 1 yr, ~42% at 5 yrs), insertion/post-insertion cramping, vaginal discharge, acne, and benign functional ovarian cysts.'
+  },
+  {
+    name: 'Kyleena IUD',
+    active: 'Levonorgestrel 19.5 mg Intrauterine System (17.5 mcg/day initial release)',
+    category: 'lng_iud',
+    badgeClass: 'pop',
+    badgeText: 'Low-Dose LNG IUD (5 Yr)',
+    specs: ['5 Yrs Contraception', 'Smaller T-Frame (28×30 mm)', '>99.7% Efficacy', 'Lower Amenorrhea Rate'],
+    priorities: ['hmb', 'long_duration'],
+    indications: 'FDA-approved for pregnancy prevention up to 5 years; features a narrower inserter tube (3.8 mm) and smaller T-frame well suited for nulliparous patients or those desiring lighter periods while keeping predictable monthly bleeding.',
+    sideEffects: 'Initial irregular spotting (3–6 months) followed by lighter menses (amenorrhea ~12% at 1 yr), lower systemic progestin exposure than 52 mg IUDs, transient cramping, vulvovaginitis, and mild acne or breast tenderness.'
+  },
+  {
+    name: 'Skyla IUD',
+    active: 'Levonorgestrel 13.5 mg Intrauterine System (14 mcg/day initial release)',
+    category: 'lng_iud',
+    badgeClass: 'pop',
+    badgeText: 'Ultra-Low LNG IUD (3 Yr)',
+    specs: ['3 Yrs Contraception', 'Lowest LNG Dose', '>99.1% Efficacy', 'Smaller T-Frame'],
+    priorities: ['hmb'],
+    indications: 'FDA-approved for pregnancy prevention up to 3 years; lowest daily levonorgestrel release among hormonal IUDs with a compact 28×30 mm frame.',
+    sideEffects: 'Irregular spotting during early months, lighter/shorter periods (amenorrhea ~6% at 1 yr), post-insertion cramping, ovarian cysts, and minimal systemic progestin side effects.'
+  },
+  {
+    name: 'Paragard IUD',
+    active: 'Copper T 380A Intrauterine Device (380 mm² Copper — 100% Hormone-Free)',
+    category: 'copper_iud',
+    badgeClass: '',
+    badgeText: 'Copper IUD (10–12 Yr)',
+    specs: ['10 Yrs FDA (12 Yrs Evidence)', '100% Hormone-Free', 'Top-Tier EC (≤5 Days)', '>99.2% Efficacy'],
+    priorities: ['hormone_free', 'long_duration', 'ec'],
+    indications: 'FDA-approved for hormone-free contraception up to 10 years (ACOG/WHO evidence supports up to 12 years). Also the most effective form of emergency contraception (>99.9%) when placed within 5 days (120 hours) of unprotected intercourse.',
+    sideEffects: 'Heavier menstrual bleeding (mean ~30–50% increase in blood loss) and increased dysmenorrhea/cramping, particularly during the first 3–6 months (often responds well to NSAIDs); zero hormonal side effects.'
+  },
+  {
+    name: 'Miudella IUD',
+    active: 'Low-Dose Copper 175 mm² Flexible Nitinol Frame IUD (Hormone-Free)',
+    category: 'copper_iud',
+    badgeClass: '',
+    badgeText: 'Low-Copper IUD (3 Yr)',
+    specs: ['3 Yrs FDA Approved', '175 mm² Copper (<50% of Paragard)', 'Flexible Nitinol Frame', 'Not for EC'],
+    priorities: ['hormone_free'],
+    indications: 'FDA-approved (2025) hormone-free low-dose copper IUD for pregnancy prevention up to 3 years; uses a flexible superelastic nitinol frame and pre-loaded tapered inserter. Note: Specifically NOT indicated for emergency contraception.',
+    sideEffects: 'Heavy or prolonged menstrual bleeding, dysmenorrhea, intermenstrual spotting, and pelvic/insertion discomfort (lower copper surface area than Paragard, though bleeding/cramping remain the most common reasons for discontinuation).'
+  },
+  {
+    name: 'Nexplanon Implant',
+    active: 'Etonogestrel 68 mg Single-Rod Subdermal Implant (Upper Inner Arm)',
+    category: 'implant',
+    badgeClass: 'ext',
+    badgeText: 'Subdermal Implant (5 Yr)',
+    specs: ['Up to 5 Yrs (2026 FDA Label)', '>99.9% Efficacy', 'Estrogen-Free', 'No Pelvic Exam Needed'],
+    priorities: ['hmb', 'long_duration'],
+    indications: 'FDA-approved for pregnancy prevention for up to 5 years (updated 2026 FDA labeling confirming efficacy across BMI ranges including BMI ≥30 kg/m²). Rapid return to baseline fertility upon removal; off-label improvement of dysmenorrhea.',
+    sideEffects: 'Unpredictable menstrual bleeding changes (most common reason for removal: ~22% amenorrhea, ~34% infrequent spotting, ~18% prolonged/frequent bleeding), headache, weight increase, acne, breast tenderness, emotional lability, and localized insertion/removal bruising or soreness.'
+  },
+  {
+    name: 'Depo-Provera CI (IM)',
+    active: 'Depot Medroxyprogesterone Acetate (DMPA) 150 mg IM Every 12–13 Weeks',
+    category: 'injectable',
+    badgeClass: 'warn',
+    badgeText: 'IM Injection (q12–13 Wk)',
+    specs: ['Every 12–13 Weeks', '96% Typical / >99% Perfect', 'Estrogen-Free', 'High Amenorrhea Rate'],
+    priorities: ['hmb'],
+    indications: 'FDA-approved for pregnancy prevention via deep intramuscular (gluteal or deltoid) injection every 3 months (12–13 weeks). Off-label reduction of menorrhagia, sickle cell crisis frequency, and catamenial seizures.',
+    sideEffects: 'Boxed warning for reversible bone mineral density (BMD) loss with prolonged use; FDA label warning for elevated meningioma risk with extended (>1 yr) use; average weight gain (~5 lbs in yr 1, >10 lbs in ~38% at 24 mos); irregular spotting initially progressing to amenorrhea (~55% at 1 yr, ~68% at 2 yrs); delayed return to fertility (median ~10 months post-last shot).'
+  },
+  {
+    name: 'Depo-SubQ Provera 104',
+    active: 'Depot Medroxyprogesterone Acetate 104 mg Subcutaneous Every 12–13 Weeks',
+    category: 'injectable',
+    badgeClass: 'warn',
+    badgeText: 'SubQ Injection (q12–13 Wk)',
+    specs: ['Every 12–13 Weeks', '31% Lower Progestin Dose', 'Self-Injection Option (CDC)', 'FDA Endometriosis Pain'],
+    priorities: ['hmb', 'endo_pain'],
+    indications: 'FDA-approved for pregnancy prevention AND management of endometriosis-associated pain; administered subcutaneously (anterior thigh or abdomen) every 12–13 weeks (CDC SPR supports patient self-administration).',
+    sideEffects: 'Similar systemic profile to IM DMPA (reversible BMD loss boxed warning, meningioma label warning with prolonged use, weight gain, initial irregular bleeding followed by amenorrhea, delayed fertility return) plus mild subcutaneous injection-site skin dimpling or irritation.'
+  }
+];
+
+const LARC_NOTES = {
+  all: '<strong>Long-Acting &amp; Injectable Overview:</strong> IUDs and Nexplanon provide &gt;99% "get-it-and-forget-it" efficacy with rapid return to fertility; Depo-Provera requires repeat dosing every 12–13 weeks and carries a median 10-month delay in fertility return.',
+  hmb: '<strong>Heavy Menstrual Bleeding / Dysmenorrhea:</strong> 52 mg LNG-IUDs (<strong>Mirena / Liletta</strong>) reduce menstrual blood loss by ~80–90% and are first-line medical therapy; <strong>Depo-Provera</strong> also induces amenorrhea in ~55–68% of users by 1–2 years.',
+  hormone_free: '<strong>100% Hormone-Free Contraception:</strong> <strong>Paragard</strong> (10–12 yrs) and <strong>Miudella</strong> (3 yrs) contain zero hormones and have zero systemic drug interactions.',
+  long_duration: '<strong>Maximum Duration (5–10+ Years):</strong> <strong>Paragard</strong> (10–12 yrs), <strong>Mirena / Liletta</strong> (8 yrs), and <strong>Kyleena / Nexplanon</strong> (5 yrs).',
+  ec: '<strong>Emergency Contraception (Within 5 Days):</strong> <strong>Paragard</strong> and <strong>52 mg LNG-IUDs (Mirena / Liletta)</strong> are the most effective emergency contraceptives when inserted within 120 hours of unprotected intercourse (note: Miudella is NOT indicated for EC).',
+  endo_pain: '<strong>Endometriosis-Associated Pain:</strong> <strong>Depo-SubQ Provera 104</strong> is FDA-approved for endometriosis pain; 52 mg LNG-IUDs (Mirena/Liletta) are also widely used off-label.'
+};
+
+/**
+ * ============================================================================
+ * RENDER FUNCTIONS
+ * ============================================================================
+ */
 function renderMatrix() {
   const goal = document.getElementById('goalFilter').value;
   const ee = document.getElementById('eeFilter').value;
@@ -575,7 +822,52 @@ function renderMatrix() {
       </div>
       <div class="brand-col"><span class="mobile-lbl">Brands:</span>${p.brands}</div>
       <div class="prog-col"><span class="mobile-lbl">Progestin:</span>${p.progestin}</div>
-      <div class="note-col">${p.notes}</div>
+      <div class="note-col">
+        <div>${p.notes}</div>
+        <div class="se-line"><strong>Common Side Effects:</strong> ${p.sideEffects}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderLarcMethods() {
+  const cat = document.getElementById('larcCategoryFilter').value;
+  const prio = document.getElementById('larcGoalFilter').value;
+
+  document.getElementById('larcCallout').innerHTML = LARC_NOTES[prio];
+
+  const filtered = LARC_METHODS.filter(m => {
+    const matchCat = cat === 'all' || m.category === cat;
+    const matchPrio = prio === 'all' || m.priorities.includes(prio);
+    return matchCat && matchPrio;
+  });
+
+  const grid = document.getElementById('larcGrid');
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="goal-callout" style="grid-column:1/-1; margin:0;">No methods match that exact combination—reset one of the filters above to <strong>All</strong>.</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(m => `
+    <div class="larc-card">
+      <div>
+        <div class="larc-header">
+          <div>
+            <div class="larc-title">${m.name}</div>
+            <div class="larc-active">${m.active}</div>
+          </div>
+          <span class="gen-badge ${m.badgeClass}">${m.badgeText}</span>
+        </div>
+
+        <div class="spec-strip" style="margin-top:10px;">
+          ${m.specs.map(s => `<span class="spec-tag">${s}</span>`).join('')}
+        </div>
+      </div>
+
+      <div class="larc-section">
+        <div><strong class="ind-lbl">Indications &amp; Clinical Uses:</strong> ${m.indications}</div>
+        <div><strong class="se-lbl">Common Reported Side Effects:</strong> ${m.sideEffects}</div>
+      </div>
     </div>
   `).join('');
 }
@@ -587,6 +879,18 @@ function renderMissedDose() {
   document.getElementById('cocWeekWrap').style.display = isCoc ? 'block' : 'none';
 
   const box = document.getElementById('missedResult');
+
+  if (type === 'depo_late') {
+    box.innerHTML = `
+      <h3>Depo-Provera IM / SubQ: Late Injection (&gt;15 Weeks Since Last Shot)</h3>
+      <ul>
+        <li><strong>Grace Window (≤15 Weeks):</strong> Repeat injections are scheduled every <strong>13 weeks</strong>, but per CDC U.S. SPR, may be given up to <strong>15 weeks</strong> (2 weeks late) without requiring backup contraception or a pregnancy test.</li>
+        <li><strong>If &gt;15 Weeks Since Last Injection:</strong> Give the repeat injection if reasonably certain the patient is not pregnant, AND advise <strong>backup contraception (condoms/abstinence) for the next 7 days</strong>.</li>
+        <li><strong>Emergency Contraception (EC):</strong> Consider EC (oral levonorgestrel or ulipristal) if unprotected intercourse occurred within the past <strong>5 days</strong>. Note: If ulipristal (Ella) is given, wait <strong>5 full days</strong> before administering Depo-Provera and use barrier protection until 7 days after the injection.</li>
+      </ul>
+    `;
+    return;
+  }
 
   if (type === 'pop_noreth') {
     box.innerHTML = `
@@ -646,7 +950,7 @@ function renderMissedDose() {
 }
 
 function switchTab(num) {
-  [1, 2].forEach(i => {
+  [1, 2, 3].forEach(i => {
     document.getElementById(`btnTab${i}`).classList.toggle('active', i === num);
     document.getElementById(`panel${i}`).classList.toggle('active', i === num);
   });
@@ -669,6 +973,7 @@ async function forceClearCache() {
 }
 
 renderMatrix();
+renderLarcMethods();
 renderMissedDose();
 </script>
 </body>
