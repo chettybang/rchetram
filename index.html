@@ -1,156 +1,636 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0f172a">
-<title>rchetram.com — Portal Hub</title>
-<style>
-  :root{--bg:#0f172a;--card:#1e293b;--border:#334155;--text:#f8fafc;--muted:#94a3b8;--accent:#38bdf8;--emerald:#34d399;--danger:#f87171}
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:40px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center}
-  .wrap{width:100%;max-width:780px;display:flex;flex-direction:column;align-items:center}
-  
-  /* Lock Screen */
-  .lock-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:32px 24px;width:100%;max-width:420px;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.35)}
-  .lock-icon{font-size:2.4rem;margin-bottom:10px}
-  .lock-card h1{font-size:1.5rem;font-weight:800;margin-bottom:6px}
-  .lock-card p{color:var(--muted);font-size:.9rem;margin-bottom:20px;line-height:1.4}
-  .pw-input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:#0f172a;color:#fff;font-size:1rem;outline:none;margin-bottom:12px;text-align:center}
-  .pw-input:focus{border-color:var(--accent)}
-  .btn-unlock{width:100%;padding:12px;border:none;border-radius:10px;background:var(--accent);color:#0f172a;font-size:.95rem;font-weight:700;cursor:pointer;transition:opacity .2s}
-  .btn-unlock:hover{opacity:.9}
-  .error-msg{color:var(--danger);font-size:.82rem;margin-top:10px;display:none}
-  .divider{margin:22px 0;border-top:1px solid var(--border);position:relative}
-  .divider span{position:relative;top:-10px;background:var(--card);padding:0 10px;font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
-  .public-links{display:flex;flex-direction:column;gap:10px}
-  .public-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border-radius:10px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.35);color:var(--accent);text-decoration:none;font-weight:700;font-size:.92rem;transition:all .2s}
-  .public-btn:hover{background:rgba(56,189,248,.18)}
-  .public-btn.wrvu{background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.35);color:var(--emerald)}
-  .public-btn.wrvu:hover{background:rgba(52,211,153,.18)}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <title>ChetMed Clinical Suite | Point-of-Care Tools</title>
+  <meta name="description" content="Offline-ready Family Medicine point-of-care calculators, dosing guides, and clinical decision tools.">
+  <link rel="manifest" href="/manifest.json">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #26354d;
+      --card-border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --purple: #c084fc;
+      --purple-soft: rgba(192, 132, 252, 0.14);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.14);
+    }
 
-  /* Unlocked Portal Hub */
-  #portalContent{display:none;width:100%;flex-direction:column;align-items:center}
-  .top-bar{width:100%;display:flex;justify-content:flex-end;margin-bottom:16px}
-  .btn-lock{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:6px 14px;border-radius:20px;font-size:.8rem;font-weight:600;cursor:pointer}
-  .btn-lock:hover{color:var(--accent);border-color:var(--accent)}
-  header{text-align:center;margin-bottom:32px}
-  header h1{font-size:2.2rem;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
-  .sub{color:var(--muted);font-size:1rem}
-  .portals{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;width:100%}
-  .portal-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;text-decoration:none;color:inherit;display:flex;align-items:flex-start;gap:16px;transition:transform .2s ease,border-color .2s ease}
-  .portal-card:hover{transform:translateY(-4px);border-color:var(--accent)}
-  .icon{font-size:2rem;line-height:1;flex-shrink:0}
-  .title{font-size:1.2rem;font-weight:700;margin-bottom:6px;color:#fff}
-  .desc{font-size:.9rem;color:var(--muted);line-height:1.45}
-  .tag{display:inline-block;margin-top:10px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--accent)}
-  footer{margin-top:48px;font-size:.82rem;color:var(--muted);text-align:center}
-</style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 16px 12px 52px;
+      line-height: 1.45;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    /* Top Navigation */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .portal-link {
+      text-decoration: none;
+      color: var(--accent);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+    .status-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .hero {
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Search & Category Filter Controls */
+    .controls-panel {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    }
+    .search-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 10px 36px 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .search-input::placeholder { color: var(--text-muted); }
+    .search-input:focus { border-color: var(--accent); }
+    .clear-search {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1rem;
+      cursor: pointer;
+      display: none;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .filter-btn {
+      border: 1px solid var(--card-border);
+      background: #0f172a;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .filter-btn:hover {
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0f172a;
+    }
+
+    /* Grouped Category Sections */
+    .category-section {
+      margin-bottom: 20px;
+    }
+    .category-section.hidden {
+      display: none;
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .section-count {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: #1e293b;
+      border: 1px solid var(--card-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .t-abx { color: var(--rose); }
+    .t-met { color: var(--emerald); }
+    .t-calc { color: var(--accent); }
+    .t-drug { color: var(--purple); }
+    .t-fin { color: var(--amber); }
+
+    /* Two-Column App Grid (2 Apps Per Row on Mobile & Desktop) */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .apps-grid {
+        gap: 14px;
+      }
+    }
+
+    .app-card {
+      text-decoration: none;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 13px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    }
+    .app-card:hover, .app-card:active {
+      background: var(--card-hover);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .app-card.hidden {
+      display: none;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .app-icon {
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+    .cat-dot {
+      font-size: 0.64rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .dot-abx { background: var(--rose-soft); color: var(--rose); }
+    .dot-met { background: var(--emerald-soft); color: var(--emerald); }
+    .dot-calc { background: var(--accent-soft); color: var(--accent); }
+    .dot-drug { background: var(--purple-soft); color: var(--purple); }
+    .dot-fin { background: var(--amber-soft); color: var(--amber); }
+
+    .app-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.25;
+      word-wrap: break-word;
+    }
+    .app-desc {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .empty-state {
+      display: none;
+      text-align: center;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 24px 16px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    .refresh-btn {
+      margin-top: 8px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      color: var(--accent);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
 </head>
 <body>
-<div class="wrap">
-  <!-- Lock Screen -->
-  <div id="lockScreen" class="lock-card">
-    <div class="lock-icon">🔒</div>
-    <h1>rchetram.com</h1>
-    <p>Personal &amp; professional portals are restricted. Enter your passcode to continue.</p>
-    <form onsubmit="event.preventDefault(); unlockPortal();">
-      <input type="password" id="pwInput" class="pw-input" placeholder="Enter Passcode" autocomplete="current-password">
-      <button type="submit" class="btn-unlock">Unlock Portal</button>
-    </form>
-    <div id="errorMsg" class="error-msg">Incorrect passcode. Please try again.</div>
-    <div class="divider"><span>Public Clinical Tools</span></div>
-    <div class="public-links">
-      <a href="/chetmed/" class="public-btn">🩺 Launch ChetMed Clinical Suite</a>
-      <a href="/wrvu/" class="public-btn wrvu">📊 Outpatient wRVU Calculator</a>
-    </div>
-  </div>
-
-  <!-- Unlocked Master Hub -->
-  <div id="portalContent">
-    <div class="top-bar">
-      <button type="button" class="btn-lock" onclick="lockPortal()">🔒 Lock Portal</button>
-    </div>
+  <div class="container">
     <header>
-      <h1>Ryan A. Chetram, MD</h1>
-      <p class="sub">Family Medicine Physician • Builder • Collector</p>
+      <a href="/" class="portal-link">← rchetram.com</a>
+      <span class="status-pill">● Offline Ready</span>
     </header>
-    <div class="portals">
-      <a href="/chetmed/" class="portal-card">
-        <span class="icon">🩺</span>
-        <div>
-          <div class="title">ChetMed Clinical Suite</div>
-          <div class="desc">Offline-ready point-of-care calculators, dosing engines, and guideline tools (Public).</div>
-          <span class="tag">Launch App →</span>
-        </div>
-      </a>
-      <a href="/wrvu/" class="portal-card">
-        <span class="icon">📊</span>
-        <div>
-          <div class="title">Outpatient wRVU Calculator</div>
-          <div class="desc">CMS MPFS E/M code builder, G2211/G2212 add-ons, clinic session tally, and annual projections.</div>
-          <span class="tag">Open Calculator →</span>
-        </div>
-      </a>
-      <a href="/about/" class="portal-card">
-        <span class="icon">👨‍⚕️</span>
-        <div>
-          <div class="title">About &amp; Curriculum Vitae</div>
-          <div class="desc">Clinical background, residency training, procedures, and contact details.</div>
-          <span class="tag">View CV →</span>
-        </div>
-      </a>
-      <a href="/analog/" class="portal-card">
-        <span class="icon">✒️</span>
-        <div>
-          <div class="title">Analog &amp; Interests</div>
-          <div class="desc">Fountain pens, daily journaling, home espresso notes, and retro handheld gaming.</div>
-          <span class="tag">Coming Soon</span>
-        </div>
-      </a>
-      <a href="/lab/" class="portal-card">
-        <span class="icon">🛠️</span>
-        <div>
-          <div class="title">Tech &amp; Sandbox</div>
-          <div class="desc">Experimental web apps, automation workflows, and personal utilities.</div>
-          <span class="tag">Coming Soon</span>
-        </div>
-      </a>
+
+    <div class="hero">
+      <h1>ChetMed Clinical Suite</h1>
+      <p class="subtitle">Point-of-care Family Medicine calculators, dosing guides &amp; clinical decision tools</p>
     </div>
-    <footer>rchetram.com</footer>
+
+    <!-- Search & Category Filter Bar -->
+    <div class="controls-panel">
+      <div class="search-wrap">
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search tools, drugs, labs, or keywords..."
+          oninput="applyFilters()"
+        >
+        <button type="button" id="clearSearchBtn" class="clear-search" onclick="clearSearch()" aria-label="Clear search">✕</button>
+      </div>
+
+      <div class="filter-pills" id="filterPills">
+        <button type="button" class="filter-btn active" data-cat="all" onclick="setCategory('all', this)">All (19)</button>
+        <button type="button" class="filter-btn" data-cat="antibiotics" onclick="setCategory('antibiotics', this)">Antibiotics</button>
+        <button type="button" class="filter-btn" data-cat="metabolic" onclick="setCategory('metabolic', this)">Metabolic</button>
+        <button type="button" class="filter-btn" data-cat="med-calc" onclick="setCategory('med-calc', this)">Med Calc</button>
+        <button type="button" class="filter-btn" data-cat="drug-decision" onclick="setCategory('drug-decision', this)">Drug Decision</button>
+        <button type="button" class="filter-btn" data-cat="finance" onclick="setCategory('finance', this)">Finance</button>
+      </div>
+    </div>
+
+    <!-- Grouped Category Sections Container -->
+    <main id="dashboardContainer"></main>
+
+    <div id="emptyState" class="empty-state">
+      No clinical tools matched your search. Tap <strong>All</strong> or clear the search box to view all 19 apps.
+    </div>
+
+    <footer>
+      <div>ChetMed • Ryan A. Chetram, MD</div>
+      <button type="button" class="refresh-btn" onclick="forceClearCache()">↻ Force Refresh Offline Cache</button>
+    </footer>
   </div>
-</div>
 
 <script>
-  const PORTAL_PASSCODE = "ChangeMe2027!";
-  const STORAGE_KEY = "rchetram_portal_unlocked";
-
-  function showPortal() {
-    document.getElementById("lockScreen").style.display = "none";
-    document.getElementById("portalContent").style.display = "flex";
+const CATEGORIES = [
+  {
+    id: 'antibiotics',
+    label: 'Antibiotics',
+    icon: '🦠',
+    titleClass: 't-abx',
+    dotClass: 'dot-abx',
+    badgeText: 'Antibiotics',
+    apps: [
+      {
+        title: 'Antibiotic Guide',
+        desc: 'Adult outpatient & inpatient empiric regimens and renal dosing',
+        href: '/antibiotics-guide/',
+        icon: '💊',
+        keywords: 'antibiotic guide adult infection uti cap sst renal dosing'
+      },
+      {
+        title: 'Pediatric Dosing',
+        desc: 'Weight-based (mg/kg/day) pediatric antibiotic calculator',
+        href: '/peds-antibiotics/',
+        icon: '🧸',
+        keywords: 'pediatric dosing weight mg/kg amoxicillin augmentin cefdinir child'
+      }
+    ]
+  },
+  {
+    id: 'metabolic',
+    label: 'Metabolic',
+    icon: '🩺',
+    titleClass: 't-met',
+    dotClass: 'dot-met',
+    badgeText: 'Metabolic',
+    apps: [
+      {
+        title: 'Obesity Pharmacotherapy',
+        desc: 'GLP-1/GIP titration, contraindications & anti-obesity selector',
+        href: '/obesity/',
+        icon: '⚖️',
+        keywords: 'obesity weight loss semaglutide tirzepatide wegovy zepbound bmi'
+      },
+      {
+        title: 'Insulin Dosing',
+        desc: 'Basal-bolus initiation, weight-based TDD & sliding scale adjustments',
+        href: '/insulin/',
+        icon: '💉',
+        keywords: 'insulin dosing basal bolus lantus glargine lispro tdd diabetes'
+      },
+      {
+        title: 'Fructosamine to A1c',
+        desc: 'Estimated HbA1c conversion for hemoglobinopathies, CKD & anemia',
+        href: '/fructosamine/',
+        icon: '🩸',
+        keywords: 'fructosamine to a1c estimated hemoglobinopathy anemia ckd'
+      }
+    ]
+  },
+  {
+    id: 'med-calc',
+    label: 'Med Calc',
+    icon: '🧮',
+    titleClass: 't-calc',
+    dotClass: 'dot-calc',
+    badgeText: 'Med Calc',
+    apps: [
+      {
+        title: 'Dilutional Hgb',
+        desc: 'Crystalloid hemodilution & expected hemoglobin drop estimator',
+        href: '/dilutional-hgb/',
+        icon: '🧪',
+        keywords: 'dilutional hgb hemoglobin drop iv fluids crystalloid hematocrit'
+      },
+      {
+        title: 'Phosphorus',
+        desc: 'Oral vs. IV phosphate repletion protocol by serum level & weight',
+        href: '/phosphate/',
+        icon: '⚡',
+        keywords: 'phosphorus phosphate hypophosphatemia neutra-phos k-phos iv repletion'
+      },
+      {
+        title: 'MME Calculator',
+        desc: 'Total daily Morphine Milligram Equivalents & CDC opioid thresholds',
+        href: '/mme/',
+        icon: '📊',
+        keywords: 'mme calculator morphine milligram equivalents opioid hydrocodone oxycodone'
+      },
+      {
+        title: 'Pre-Op Clearance',
+        desc: 'RCRI cardiac risk, METs functional capacity & perioperative med holds',
+        href: '/preop/',
+        icon: '🏥',
+        keywords: 'preop clearance preoperative rcri cardiac risk mets surgery'
+      }
+    ]
+  },
+  {
+    id: 'drug-decision',
+    label: 'Drug Decision',
+    icon: '📋',
+    titleClass: 't-drug',
+    dotClass: 'dot-drug',
+    badgeText: 'Drug Decision',
+    apps: [
+      {
+        title: 'Steroid Taper',
+        desc: 'Corticosteroid potency equivalence & custom prednisone taper schedules',
+        href: '/steroids/',
+        icon: '📉',
+        keywords: 'steroid taper prednisone methylprednisolone dexamethasone conversion'
+      },
+      {
+        title: 'Levothyroxine',
+        desc: 'Weight-based LT4 initiation, TSH titration & IV/PO conversion',
+        href: '/thyroid/',
+        icon: '🦋',
+        keywords: 'levothyroxine thyroid tsh hypothyroidism synthroid dosing'
+      },
+      {
+        title: 'GINA Matrix',
+        desc: 'Stepwise asthma tracks, SMART therapy & inhaler formulary guide',
+        href: '/inhalers/',
+        icon: '🫁',
+        keywords: 'gina matrix asthma inhalers smart symbicortics budesonide formoterol'
+      },
+      {
+        title: 'Contraceptives',
+        desc: 'OCP generation matcher, LARCs/injectables & CDC missed-dose rules',
+        href: '/contraceptive/',
+        icon: '🌸',
+        keywords: 'contraceptives ocp birth control iud nexplanon depo missed pill'
+      },
+      {
+        title: 'Antidepressants Converter',
+        desc: 'Cross-taper schedules, washout periods & SSRI/SNRI switching',
+        href: '/antidepressants/',
+        icon: '🧠',
+        keywords: 'antidepressants converter ssri snri cross taper switch washout'
+      },
+      {
+        title: 'ADHD Stimulants',
+        desc: 'Methylphenidate vs. amphetamine dose equivalence & duration profiles',
+        href: '/stimulants/',
+        icon: '🎯',
+        keywords: 'adhd stimulants methylphenidate adderall vyvanse concerta conversion'
+      },
+      {
+        title: 'Vaccines',
+        desc: 'CDC adult/pediatric immunization schedules, catch-up & intervals',
+        href: '/vaccines/',
+        icon: '🛡️',
+        keywords: 'vaccines immunization cdc prevnar shingrix tdap rsv hpv'
+      }
+    ]
+  },
+  {
+    id: 'finance',
+    label: 'Finance',
+    icon: '💳',
+    titleClass: 't-fin',
+    dotClass: 'dot-fin',
+    badgeText: 'Finance',
+    apps: [
+      {
+        title: 'Medicaid Preferred List',
+        desc: 'Louisiana Medicaid PDL coverage & preferred drug alternatives',
+        href: '/medicaid/',
+        icon: '📑',
+        keywords: 'medicaid preferred list pdl louisiana formulary prior auth'
+      },
+      {
+        title: 'Prescription Price',
+        desc: 'Cash-pay pharmacy comparison (Cost Plus Drugs, GoodRx, Walmart $4)',
+        href: '/prices/',
+        icon: '💵',
+        keywords: 'prescription price cash pay cost plus drugs goodrx affordable'
+      },
+      {
+        title: 'Outpatient wRVU',
+        desc: 'E/M 99202–99215, preventive visits & G2211 wRVU productivity tracker',
+        href: '/rvu/',
+        icon: '📈',
+        keywords: 'outpatient wrvu rvu 99213 99214 99215 g2211 billing productivity'
+      }
+    ]
   }
+];
 
-  function unlockPortal() {
-    const entered = document.getElementById("pwInput").value;
-    if (entered === PORTAL_PASSCODE) {
-      localStorage.setItem(STORAGE_KEY, "true");
-      document.getElementById("errorMsg").style.display = "none";
-      showPortal();
+let activeCategory = 'all';
+
+function renderDashboard() {
+  const container = document.getElementById('dashboardContainer');
+  container.innerHTML = CATEGORIES.map(cat => `
+    <section class="category-section" data-category="${cat.id}">
+      <div class="section-header">
+        <div class="section-title ${cat.titleClass}">
+          <span>${cat.icon}</span>
+          <span>${cat.label}</span>
+        </div>
+        <span class="section-count">${cat.apps.length} ${cat.apps.length === 1 ? 'App' : 'Apps'}</span>
+      </div>
+      <div class="apps-grid">
+        ${cat.apps.map(app => `
+          <a
+            href="${app.href}"
+            class="app-card"
+            data-category="${cat.id}"
+            data-search="${(app.title + ' ' + app.desc + ' ' + app.keywords).toLowerCase()}"
+          >
+            <div>
+              <div class="card-top">
+                <span class="app-icon">${app.icon}</span>
+                <span class="cat-dot ${cat.dotClass}">${cat.badgeText}</span>
+              </div>
+              <div class="app-title" style="margin-top:8px;">${app.title}</div>
+            </div>
+            <div class="app-desc">${app.desc}</div>
+          </a>
+        `).join('')}
+      </div>
+    </section>
+  `).join('');
+}
+
+function setCategory(catId, btnEl) {
+  activeCategory = catId;
+  document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  applyFilters();
+}
+
+function clearSearch() {
+  const input = document.getElementById('searchInput');
+  input.value = '';
+  applyFilters();
+  input.focus();
+}
+
+function applyFilters() {
+  const query = document.getElementById('searchInput').value.trim().toLowerCase();
+  document.getElementById('clearSearchBtn').style.display = query ? 'block' : 'none';
+
+  let totalVisibleCards = 0;
+
+  document.querySelectorAll('.category-section').forEach(section => {
+    const secCat = section.getAttribute('data-category');
+    const categoryMatches = activeCategory === 'all' || activeCategory === secCat;
+
+    let sectionVisibleCards = 0;
+    section.querySelectorAll('.app-card').forEach(card => {
+      const searchBlob = card.getAttribute('data-search');
+      const textMatches = !query || searchBlob.includes(query);
+
+      if (categoryMatches && textMatches) {
+        card.classList.remove('hidden');
+        sectionVisibleCards++;
+        totalVisibleCards++;
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+
+    if (sectionVisibleCards > 0) {
+      section.classList.remove('hidden');
     } else {
-      document.getElementById("errorMsg").style.display = "block";
+      section.classList.add('hidden');
+    }
+  });
+
+  document.getElementById('emptyState').style.display = totalVisibleCards === 0 ? 'block' : 'none';
+}
+
+async function forceClearCache() {
+  if ('serviceWorker' in navigator) {
+    const regs = await navigator.serviceWorker.getRegistrations();
+    for (const reg of regs) {
+      await reg.unregister();
     }
   }
-
-  function lockPortal() {
-    localStorage.removeItem(STORAGE_KEY);
-    document.getElementById("pwInput").value = "";
-    document.getElementById("portalContent").style.display = "none";
-    document.getElementById("lockScreen").style.display = "block";
+  if ('caches' in window) {
+    const keys = await caches.keys();
+    for (const key of keys) {
+      await caches.delete(key);
+    }
   }
+  window.location.reload(true);
+}
 
-  if (localStorage.getItem(STORAGE_KEY) === "true") {
-    showPortal();
-  }
+renderDashboard();
 </script>
 </body>
 </html>
