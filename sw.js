@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rchetram-clinical-v20';
+const CACHE_NAME = 'rchetram-clinical-v21';
 
 const ASSETS_TO_CACHE = [
   '/',
@@ -48,6 +48,9 @@ const ASSETS_TO_CACHE = [
   '/prices/index.html',
   '/rvu/',
   '/rvu/index.html'
+  '/hub/',
+  '/hub/index.html'
+
 ];
 
 self.addEventListener('install', event => {
