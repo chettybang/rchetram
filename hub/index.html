@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <title>Portal Hub | Ryan A. Chetram, MD</title>
+  <meta name="description" content="Central navigation hub for ChetMed clinical tools and protected personal portals.">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #26354d;
+      --card-border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --purple: #c084fc;
+      --purple-soft: rgba(192, 132, 252, 0.14);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.14);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 20px 14px 52px;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    /* Top Bar */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .back-link {
+      text-decoration: none;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .lock-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+    .lock-status.unlocked {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    .hero {
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Featured ChetMed Clinical Card */
+    .featured-card {
+      text-decoration: none;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(30, 41, 59, 0.95));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 24px;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    .featured-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+    }
+    .featured-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 3px;
+    }
+    .featured-desc {
+      font-size: 0.83rem;
+      color: #cbd5e1;
+    }
+    .featured-arrow {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* Passcode Lock Panel */
+    .lock-panel {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 22px 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    .lock-panel h2 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+    .lock-panel p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .passcode-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .input-wrap {
+      position: relative;
+      flex: 1 1 210px;
+      min-width: 0;
+    }
+    .pass-input {
+      width: 100%;
+      padding: 11px 40px 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 0.94rem;
+      outline: none;
+    }
+    .pass-input:focus {
+      border-color: var(--accent);
+    }
+    .toggle-vis {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .unlock-btn {
+      padding: 11px 18px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #0f172a;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .unlock-btn:hover {
+      opacity: 0.92;
+    }
+    .error-msg {
+      display: none;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--rose);
+    }
+
+    /* Protected Personal Cards Grid (2 Columns) */
+    .personal-section {
+      display: none;
+    }
+    .personal-section.active {
+      display: block;
+    }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 420px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .hub-card {
+      text-decoration: none;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 15px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    }
+    .hub-card:hover {
+      background: var(--card-hover);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-icon {
+      font-size: 1.4rem;
+    }
+    .card-tag {
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .tag-cv { background: var(--emerald-soft); color: var(--emerald); }
+    .tag-analog { background: var(--amber-soft); color: var(--amber); }
+    .tag-lab { background: var(--purple-soft); color: var(--purple); }
+    .tag-reveal { background: var(--rose-soft); color: var(--rose); }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 6px;
+    }
+    .card-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .lock-action-btn {
+      border: 1px solid var(--card-border);
+      background: #0f172a;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .lock-action-btn:hover {
+      border-color: var(--rose);
+      color: var(--rose);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="/" class="back-link">← Back to ChetMed</a>
+      <span id="lockBadge" class="lock-status">🔒 Personal Hub Locked</span>
+    </header>
+
+    <div class="hero">
+      <h1>Ryan A. Chetram, MD</h1>
+      <p class="subtitle">Central Portal Hub • Clinical Decision Suite &amp; Personal Archives</p>
+    </div>
+
+    <!-- Public Clinical Suite Shortcut -->
+    <div class="section-label"><span>Clinical Workspace</span></div>
+    <a href="/" class="featured-card">
+      <div>
+        <div class="featured-title">🩺 ChetMed Clinical Suite (19 Tools)</div>
+        <div class="featured-desc">Antibiotics, Metabolic, Med Calc, Drug Decision &amp; Finance calculators</div>
+      </div>
+      <span class="featured-arrow">→</span>
+    </a>
+
+    <!-- Locked Gate -->
+    <div id="lockPanel" class="lock-panel">
+      <h2>🔒 Restricted Personal Sections</h2>
+      <p>Enter your portal passcode to unlock CV &amp; Credentials, Analog Hobbies, Lab Sandbox, and Reveal pages.</p>
+      <div class="passcode-row">
+        <div class="input-wrap">
+          <input
+            type="password"
+            id="passcodeInput"
+            class="pass-input"
+            placeholder="Enter portal passcode..."
+            autocomplete="current-password"
+            onkeydown="if(event.key === 'Enter') attemptUnlock()"
+          >
+          <button type="button" class="toggle-vis" onclick="togglePassVisibility()" aria-label="Show or hide passcode">👁️</button>
+        </div>
+        <button type="button" class="unlock-btn" onclick="attemptUnlock()">Unlock Hub</button>
+      </div>
+      <div id="errorMsg" class="error-msg">Incorrect passcode. Please try again.</div>
+    </div>
+
+    <!-- Unlocked Personal Portal Grid -->
+    <div id="personalSection" class="personal-section">
+      <div class="section-label">
+        <span>Personal &amp; Professional Pages</span>
+        <button type="button" class="lock-action-btn" onclick="lockHub()">🔒 Lock Hub</button>
+      </div>
+
+      <div class="cards-grid">
+        <a href="/about/" class="hub-card">
+          <div>
+            <div class="card-top">
+              <span class="card-icon">📄</span>
+              <span class="card-tag tag-cv">Profile &amp; CV</span>
+            </div>
+            <div class="card-title">About &amp; Curriculum Vitae</div>
+          </div>
+          <div class="card-desc">Training, licensure, publications, QI projects &amp; clinical background</div>
+        </a>
+
+        <a href="/analog/" class="hub-card">
+          <div>
+            <div class="card-top">
+              <span class="card-icon">🖋️</span>
+              <span class="card-tag tag-analog">Hobbies</span>
+            </div>
+            <div class="card-title">Analog &amp; Collections</div>
+          </div>
+          <div class="card-desc">Fountain pens, ink logs, home espresso dial-in &amp; collecting archives</div>
+        </a>
+
+        <a href="/lab/" class="hub-card">
+          <div>
+            <div class="card-top">
+              <span class="card-icon">🧪</span>
+              <span class="card-tag tag-lab">Sandbox</span>
+            </div>
+            <div class="card-title">Personal Lab</div>
+          </div>
+          <div class="card-desc">Experimental prototypes, automation scripts &amp; works in progress</div>
+        </a>
+
+        <a href="/reveal/" class="hub-card">
+          <div>
+            <div class="card-top">
+              <span class="card-icon">✨</span>
+              <span class="card-tag tag-reveal">Special</span>
+            </div>
+            <div class="card-title">Reveal Page</div>
+          </div>
+          <div class="card-desc">Saved family milestone &amp; announcement page</div>
+        </a>
+      </div>
+    </div>
+
+    <footer>
+      <div>rchetram.com/hub • Lake Charles, LA</div>
+    </footer>
+  </div>
+
+<script>
+  // =========================================================================
+  // CHANGE YOUR HUB PASSWORD ON THE LINE BELOW:
+  // =========================================================================
+  const PORTAL_PASSCODE = "ChangeMe2027!";
+  const STORAGE_KEY = "rchetram_portal_unlocked";
+
+  function applyLockState() {
+    const isUnlocked = localStorage.getItem(STORAGE_KEY) === "true";
+    const lockPanel = document.getElementById("lockPanel");
+    const personalSection = document.getElementById("personalSection");
+    const badge = document.getElementById("lockBadge");
+
+    if (isUnlocked) {
+      lockPanel.style.display = "none";
+      personalSection.classList.add("active");
+      badge.classList.add("unlocked");
+      badge.textContent = "🔓 Personal Hub Unlocked";
+    } else {
+      lockPanel.style.display = "block";
+      personalSection.classList.remove("active");
+      badge.classList.remove("unlocked");
+      badge.textContent = "🔒 Personal Hub Locked";
+    }
+  }
+
+  function attemptUnlock() {
+    const input = document.getElementById("passcodeInput");
+    const errorMsg = document.getElementById("errorMsg");
+
+    if (input.value === PORTAL_PASSCODE) {
+      localStorage.setItem(STORAGE_KEY, "true");
+      input.value = "";
+      errorMsg.style.display = "none";
+      applyLockState();
+    } else {
+      errorMsg.style.display = "block";
+      input.focus();
+      input.select();
+    }
+  }
+
+  function lockHub() {
+    localStorage.removeItem(STORAGE_KEY);
+    applyLockState();
+  }
+
+  function togglePassVisibility() {
+    const input = document.getElementById("passcodeInput");
+    input.type = input.type === "password" ? "text" : "password";
+  }
+
+  applyLockState();
+</script>
+</body>
+</html>
