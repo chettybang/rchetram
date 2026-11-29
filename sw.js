@@ -1,7 +1,61 @@
-const CACHE_NAME = 'rchetram-clinical-v18';
+const CACHE_NAME = 'rchetram-clinical-v20';
+
+const ASSETS_TO_CACHE = [
+  '/',
+  '/index.html',
+  '/manifest.json',
+  '/about/',
+  '/about/index.html',
+  '/chetmed/',
+  '/chetmed/index.html',
+  '/reveal/',
+  '/reveal/index.html',
+  '/antibiotics-guide/',
+  '/antibiotics-guide/index.html',
+  '/peds-antibiotics/',
+  '/peds-antibiotics/index.html',
+  '/obesity/',
+  '/obesity/index.html',
+  '/insulin/',
+  '/insulin/index.html',
+  '/fructosamine/',
+  '/fructosamine/index.html',
+  '/dilutional-hgb/',
+  '/dilutional-hgb/index.html',
+  '/phosphate/',
+  '/phosphate/index.html',
+  '/mme/',
+  '/mme/index.html',
+  '/preop/',
+  '/preop/index.html',
+  '/steroids/',
+  '/steroids/index.html',
+  '/thyroid/',
+  '/thyroid/index.html',
+  '/inhalers/',
+  '/inhalers/index.html',
+  '/contraceptive/',
+  '/contraceptive/index.html',
+  '/antidepressants/',
+  '/antidepressants/index.html',
+  '/stimulants/',
+  '/stimulants/index.html',
+  '/vaccines/',
+  '/vaccines/index.html',
+  '/medicaid/',
+  '/medicaid/index.html',
+  '/prices/',
+  '/prices/index.html',
+  '/rvu/',
+  '/rvu/index.html'
+];
 
 self.addEventListener('install', event => {
-  self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(ASSETS_TO_CACHE))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', event => {
@@ -15,7 +69,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
 
-  // Network-first for HTML pages so updates show immediately on 5G/Wi-Fi
+  // Network-first for HTML pages so updates appear immediately online, with offline cache fallback
   if (event.request.mode === 'navigate' || event.request.headers.get('accept')?.includes('text/html')) {
     event.respondWith(
       fetch(event.request)
