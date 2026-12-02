@@ -5,13 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0f172a">
   <title>ChetMed QR Code Generator | rchetram.com</title>
-  <meta name="description" content="Self-hosted high-resolution PNG and SVG QR code generator for ChetMed clinical tools and rchetram.com.">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
   <style>
     :root {
       --bg: #0f172a;
       --card: #1e293b;
-      --card-hover: #26354d;
       --card-border: #334155;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
@@ -19,16 +16,10 @@
       --accent-soft: rgba(56, 189, 248, 0.14);
       --emerald: #34d399;
       --emerald-soft: rgba(52, 211, 153, 0.14);
-      --amber: #fbbf24;
-      --rose: #fb7185;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: 100%;
-      max-width: 100%;
-      overflow-x: hidden;
-    }
+    html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
@@ -38,11 +29,7 @@
       line-height: 1.5;
     }
 
-    .container {
-      width: 100%;
-      max-width: 780px;
-      margin: 0 auto;
-    }
+    .container { width: 100%; max-width: 780px; margin: 0 auto; }
 
     header {
       display: flex;
@@ -51,12 +38,7 @@
       gap: 10px;
       margin-bottom: 14px;
     }
-    .back-link {
-      text-decoration: none;
-      color: var(--accent);
-      font-weight: 700;
-      font-size: 0.9rem;
-    }
+    .back-link { text-decoration: none; color: var(--accent); font-weight: 700; font-size: 0.9rem; }
     .badge-pill {
       font-size: 0.72rem;
       font-weight: 700;
@@ -68,17 +50,8 @@
       white-space: nowrap;
     }
 
-    h1 {
-      font-size: 1.5rem;
-      font-weight: 800;
-      color: #ffffff;
-      margin-bottom: 4px;
-    }
-    .subtitle {
-      font-size: 0.86rem;
-      color: var(--text-muted);
-      margin-bottom: 16px;
-    }
+    h1 { font-size: 1.5rem; font-weight: 800; color: #ffffff; margin-bottom: 4px; }
+    .subtitle { font-size: 0.86rem; color: var(--text-muted); margin-bottom: 16px; }
 
     .panel {
       background: var(--card);
@@ -99,13 +72,7 @@
       margin-bottom: 7px;
     }
 
-    /* Quick Preset Pills */
-    .preset-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
+    .preset-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
     .preset-btn {
       border: 1px solid var(--card-border);
       background: #0f172a;
@@ -115,17 +82,8 @@
       padding: 6px 11px;
       border-radius: 999px;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
-    .preset-btn:hover {
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-    .preset-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #0f172a;
-    }
+    .preset-btn.active { background: var(--accent); border-color: var(--accent); color: #0f172a; }
 
     .grid-2 {
       display: grid;
@@ -144,24 +102,9 @@
       font-size: 0.88rem;
       outline: none;
     }
-    .field-input:focus, .field-select:focus {
-      border-color: var(--accent);
-    }
+    .field-input:focus, .field-select:focus { border-color: var(--accent); }
 
-    /* Style & Caption Controls */
-    .options-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-top: 4px;
-    }
-    .theme-group {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .theme-group { display: flex; gap: 6px; flex-wrap: wrap; }
     .theme-btn {
       border: 1px solid var(--card-border);
       background: #0f172a;
@@ -172,11 +115,7 @@
       border-radius: 9px;
       cursor: pointer;
     }
-    .theme-btn.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
+    .theme-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 
     .checkbox-label {
       display: inline-flex;
@@ -186,19 +125,14 @@
       font-weight: 600;
       color: #e2e8f0;
       cursor: pointer;
+      padding-top: 4px;
     }
-    .checkbox-label input {
-      accent-color: var(--accent);
-      width: 16px;
-      height: 16px;
-    }
+    .checkbox-label input { accent-color: var(--accent); width: 16px; height: 16px; }
 
-    /* QR Preview Stage */
     .preview-stage {
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       text-align: center;
       padding: 20px 14px;
     }
@@ -211,11 +145,7 @@
       width: 100%;
       line-height: 0;
     }
-    canvas {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
+    canvas { width: 100%; height: auto; display: block; }
     .encoded-url {
       margin-top: 12px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -239,60 +169,36 @@
       font-size: 0.86rem;
       font-weight: 800;
       cursor: pointer;
-      transition: opacity 0.15s ease;
     }
-    .dl-btn:hover { opacity: 0.92; }
-    .dl-png {
-      background: var(--accent);
-      color: #0f172a;
-    }
-    .dl-svg {
-      background: var(--emerald-soft);
-      color: var(--emerald);
-      border: 1px solid rgba(52, 211, 153, 0.4);
-    }
-
-    .error-banner {
-      display: none;
-      background: rgba(251, 113, 133, 0.14);
-      border: 1px solid rgba(251, 113, 133, 0.4);
-      color: var(--rose);
-      padding: 12px;
-      border-radius: 10px;
-      font-size: 0.84rem;
-      margin-bottom: 12px;
-    }
+    .dl-png { background: var(--accent); color: #0f172a; }
+    .dl-svg { background: var(--emerald-soft); color: var(--emerald); border: 1px solid rgba(52, 211, 153, 0.4); }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <a href="/" class="back-link">← Back to ChetMed</a>
-      <span class="badge-pill">● Permanent Static QR</span>
+      <span class="badge-pill">● Offline Static QR</span>
     </header>
 
     <h1>📱 ChetMed QR Code Generator</h1>
     <p class="subtitle">Generate permanent, high-resolution PNG badge cards or vector SVGs for <strong>rchetram.com</strong>, your portal hub, or any clinical tool.</p>
 
-    <div id="libError" class="error-banner">
-      QR library could not load offline yet. Connect to internet once and tap Force Refresh on ChetMed to cache it offline.
-    </div>
-
     <div class="panel">
       <span class="section-label">Quick Presets</span>
       <div class="preset-pills" id="presetPills">
-        <button type="button" class="preset-btn active" data-url="https://rchetram.com" data-cap="rchetram.com" onclick="selectPreset(this)">ChetMed Home</button>
-        <button type="button" class="preset-btn" data-url="https://rchetram.com/hub" data-cap="rchetram.com/hub" onclick="selectPreset(this)">Portal Hub</button>
-        <button type="button" class="preset-btn" data-url="https://rchetram.com/phosphate/" data-cap="ChetMed • Phosphorus" onclick="selectPreset(this)">Phosphorus</button>
-        <button type="button" class="preset-btn" data-url="https://rchetram.com/antibiotics-guide/" data-cap="ChetMed • Antibiotics" onclick="selectPreset(this)">Antibiotic Guide</button>
-        <button type="button" class="preset-btn" data-url="https://rchetram.com/wrvu/" data-cap="ChetMed • Outpatient wRVU" onclick="selectPreset(this)">Outpatient wRVU</button>
-        <button type="button" class="preset-btn" data-url="https://rchetram.com/prices/" data-cap="ChetMed • Rx Prices" onclick="selectPreset(this)">Rx Prices</button>
+        <button type="button" class="preset-btn active" data-url="https://rchetram.com" data-cap="rchetram.com">ChetMed Home</button>
+        <button type="button" class="preset-btn" data-url="https://rchetram.com/hub" data-cap="rchetram.com/hub">Portal Hub</button>
+        <button type="button" class="preset-btn" data-url="https://rchetram.com/phosphate/" data-cap="ChetMed • Phosphorus">Phosphorus</button>
+        <button type="button" class="preset-btn" data-url="https://rchetram.com/antibiotics-guide/" data-cap="ChetMed • Antibiotics">Antibiotic Guide</button>
+        <button type="button" class="preset-btn" data-url="https://rchetram.com/wrvu/" data-cap="ChetMed • Outpatient wRVU">Outpatient wRVU</button>
+        <button type="button" class="preset-btn" data-url="https://rchetram.com/prices/" data-cap="ChetMed • Rx Prices">Rx Prices</button>
       </div>
 
       <div class="grid-2">
         <div>
           <label for="toolSelect" class="section-label">All ChetMed Pages &amp; Tools</label>
-          <select id="toolSelect" class="field-select" onchange="onSelectTool()">
+          <select id="toolSelect" class="field-select">
             <option value="https://rchetram.com|rchetram.com">ChetMed Clinical Suite (Home)</option>
             <option value="https://rchetram.com/hub|rchetram.com/hub">Portal Hub (/hub)</option>
             <optgroup label="Antibiotics">
@@ -329,33 +235,30 @@
 
         <div>
           <label for="urlInput" class="section-label">Target URL (Editable)</label>
-          <input type="url" id="urlInput" class="field-input" value="https://rchetram.com" oninput="onCustomUrl()">
+          <input type="url" id="urlInput" class="field-input" value="https://rchetram.com">
         </div>
       </div>
 
       <div class="grid-2">
         <div>
           <label for="captionInput" class="section-label">Badge Caption Text</label>
-          <input type="text" id="captionInput" class="field-input" value="rchetram.com" oninput="renderQR()">
+          <input type="text" id="captionInput" class="field-input" value="rchetram.com">
         </div>
         <div>
           <span class="section-label">Color Theme</span>
           <div class="theme-group">
-            <button type="button" class="theme-btn active" id="themePrint" onclick="setTheme('print')">🖨️ Print (Black / White)</button>
-            <button type="button" class="theme-btn" id="themeDark" onclick="setTheme('dark')">🩺 ChetMed Dark Slate</button>
+            <button type="button" class="theme-btn active" id="themePrint">🖨️ Print (Black / White)</button>
+            <button type="button" class="theme-btn" id="themeDark">🩺 ChetMed Dark Slate</button>
           </div>
         </div>
       </div>
 
-      <div class="options-row">
-        <label class="checkbox-label">
-          <input type="checkbox" id="showCaption" checked onchange="renderQR()">
-          Include caption banner underneath QR code
-        </label>
-      </div>
+      <label class="checkbox-label">
+        <input type="checkbox" id="showCaption" checked>
+        Include caption banner underneath QR code
+      </label>
     </div>
 
-    <!-- Live QR Code Preview & Downloads -->
     <div class="panel preview-stage">
       <div class="canvas-frame">
         <canvas id="qrCanvas" width="1024" height="1140"></canvas>
@@ -363,153 +266,358 @@
       <div class="encoded-url" id="encodedPreview">https://rchetram.com</div>
 
       <div class="download-row">
-        <button type="button" class="dl-btn dl-png" onclick="downloadPNG()">⬇ Download PNG (1024px)</button>
-        <button type="button" class="dl-btn dl-svg" onclick="downloadSVG()">⬇ Download Vector SVG</button>
+        <button type="button" class="dl-btn dl-png" id="btnPng">⬇ Download PNG (1024px)</button>
+        <button type="button" class="dl-btn dl-svg" id="btnSvg">⬇ Download Vector SVG</button>
       </div>
     </div>
   </div>
 
 <script>
-  let currentTheme = "print";
-  let lastQrObj = null;
+// Self-Contained ISO/IEC 18004 QR Code Encoder (Byte Mode, EC Level M, Versions 1-10)
+const QR = (() => {
+  const EXP = new Uint8Array(256), LOG = new Uint8Array(256);
+  for (let i = 0, x = 1; i < 255; i++) {
+    EXP[i] = x; LOG[x] = i;
+    x = (x << 1) ^ (x & 128 ? 0x11d : 0);
+  }
+  const mul = (a, b) => (a && b) ? EXP[(LOG[a] + LOG[b]) % 255] : 0;
 
-  function selectPreset(btn) {
-    document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-
-    const url = btn.getAttribute("data-url");
-    const cap = btn.getAttribute("data-cap");
-    document.getElementById("urlInput").value = url;
-    document.getElementById("captionInput").value = cap;
-
-    const sel = document.getElementById("toolSelect");
-    for (let i = 0; i < sel.options.length; i++) {
-      if (sel.options[i].value.startsWith(url + "|")) {
-        sel.selectedIndex = i;
-        break;
+  function rsEC(data, ecLen) {
+    let gen = [1];
+    for (let i = 0; i < ecLen; i++) {
+      const next = new Array(gen.length + 1).fill(0);
+      for (let j = 0; j < gen.length; j++) {
+        next[j] ^= gen[j];
+        next[j + 1] ^= mul(gen[j], EXP[i]);
       }
+      gen = next;
     }
-    renderQR();
+    const msg = new Uint8Array(data.length + ecLen);
+    msg.set(data);
+    for (let i = 0; i < data.length; i++) {
+      const c = msg[i];
+      if (c) for (let j = 0; j < gen.length; j++) msg[i + j] ^= mul(gen[j], c);
+    }
+    return msg.slice(data.length);
   }
 
-  function onSelectTool() {
-    const val = document.getElementById("toolSelect").value;
-    const [url, cap] = val.split("|");
-    document.getElementById("urlInput").value = url;
-    document.getElementById("captionInput").value = cap;
+  // [version, maxBytes, blocks: [[count, totalCW, dataCW], ...], alignCenters]
+  const SPECS = [
+    null,
+    [1, 14, [[1, 26, 16]], []],
+    [2, 26, [[1, 44, 28]], [6, 18]],
+    [3, 42, [[1, 70, 44]], [6, 22]],
+    [4, 62, [[2, 50, 32]], [6, 26]],
+    [5, 84, [[2, 67, 43]], [6, 30]],
+    [6, 106, [[4, 43, 27]], [6, 34]],
+    [7, 122, [[4, 49, 31]], [6, 22, 38]],
+    [8, 152, [[2, 60, 38], [2, 61, 39]], [6, 24, 42]],
+    [9, 180, [[3, 58, 36], [2, 59, 37]], [6, 26, 46]],
+    [10, 213, [[4, 69, 43], [1, 70, 44]], [6, 28, 50]]
+  ];
+  const VER_BITS = { 7: 0x07c94, 8: 0x085bc, 9: 0x09a99, 10: 0x0a4d3 };
 
-    document.querySelectorAll(".preset-btn").forEach(btn => {
-      btn.classList.toggle("active", btn.getAttribute("data-url") === url);
+  function make(text) {
+    const bytes = new TextEncoder().encode(text);
+    const spec = SPECS.slice(1).find(s => bytes.length <= s[1]) || SPECS[10];
+    const [ver, maxB, groups, align] = spec;
+    const payload = bytes.slice(0, maxB);
+    const size = ver * 4 + 17;
+
+    let totalDataCW = 0;
+    groups.forEach(([cnt, , d]) => totalDataCW += cnt * d);
+
+    const bits = [];
+    const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+    pushBits(4, 4);
+    pushBits(payload.length, ver >= 10 ? 16 : 8);
+    payload.forEach(b => pushBits(b, 8));
+    pushBits(0, Math.min(4, totalDataCW * 8 - bits.length));
+    while (bits.length % 8) bits.push(0);
+
+    const dataCW = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let b = 0;
+      for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+      dataCW.push(b);
+    }
+    for (let p = 0; dataCW.length < totalDataCW; p++) dataCW.push(p % 2 ? 0x11 : 0xec);
+
+    const dBlocks = [], eBlocks = [];
+    let offset = 0;
+    groups.forEach(([cnt, tot, dLen]) => {
+      for (let i = 0; i < cnt; i++) {
+        const blk = dataCW.slice(offset, offset + dLen);
+        offset += dLen;
+        dBlocks.push(blk);
+        eBlocks.push(rsEC(blk, tot - dLen));
+      }
     });
-    renderQR();
-  }
 
-  function onCustomUrl() {
-    document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
-    const raw = document.getElementById("urlInput").value.trim();
-    document.getElementById("captionInput").value = raw.replace(/^https?:\/\//i, "").replace(/\/$/, "") || "rchetram.com";
-    renderQR();
-  }
+    const stream = [];
+    const maxD = Math.max(...dBlocks.map(b => b.length));
+    for (let i = 0; i < maxD; i++) dBlocks.forEach(b => { if (i < b.length) stream.push(b[i]); });
+    const maxE = Math.max(...eBlocks.map(b => b.length));
+    for (let i = 0; i < maxE; i++) eBlocks.forEach(b => { if (i < b.length) stream.push(b[i]); });
 
-  function setTheme(theme) {
-    currentTheme = theme;
-    document.getElementById("themePrint").classList.toggle("active", theme === "print");
-    document.getElementById("themeDark").classList.toggle("active", theme === "dark");
-    renderQR();
-  }
+    const grid = Array.from({ length: size }, () => new Uint8Array(size));
+    const fn = Array.from({ length: size }, () => new Uint8Array(size));
+    const setFn = (r, c, v) => { if (r >= 0 && r < size && c >= 0 && c < size) { grid[r][c] = v ? 1 : 0; fn[r][c] = 1; } };
 
-  function getPalette() {
-    if (currentTheme === "dark") {
-      return { bg: "#0f172a", fg: "#38bdf8", text: "#f8fafc" };
-    }
-    return { bg: "#ffffff", fg: "#0f172a", text: "#0f172a" };
-  }
+    [[0, 0], [0, size - 7], [size - 7, 0]].forEach(([r0, c0]) => {
+      for (let r = -1; r <= 7; r++) {
+        for (let c = -1; c <= 7; c++) {
+          const dark = r >= 0 && r <= 6 && c >= 0 && c <= 6 && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+          setFn(r0 + r, c0 + c, dark);
+        }
+      }
+    });
 
-  function renderQR() {
-    if (typeof qrcode === "undefined") {
-      document.getElementById("libError").style.display = "block";
-      return;
-    }
-
-    const url = document.getElementById("urlInput").value.trim() || "https://rchetram.com";
-    const caption = document.getElementById("captionInput").value.trim();
-    const includeCaption = document.getElementById("showCaption").checked && caption.length > 0;
-    const palette = getPalette();
-
-    document.getElementById("encodedPreview").textContent = url;
-
-    const qr = qrcode(0, "M");
-    qr.addData(url);
-    qr.make();
-    lastQrObj = qr;
-
-    const count = qr.getModuleCount();
-    const quietModules = 4;
-    const totalModules = count + quietModules * 2;
-
-    const size = 1024;
-    const extraHeight = includeCaption ? 116 : 0;
-    const canvas = document.getElementById("qrCanvas");
-    canvas.width = size;
-    canvas.height = size + extraHeight;
-
-    const ctx = canvas.getContext("2d");
-    ctx.fillStyle = palette.bg;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    const cellSize = size / totalModules;
-    ctx.fillStyle = palette.fg;
-
-    for (let r = 0; r < count; r++) {
-      for (let c = 0; c < count; c++) {
-        if (qr.isDark(r, c)) {
-          const x = Math.floor((c + quietModules) * cellSize);
-          const y = Math.floor((r + quietModules) * cellSize);
-          const w = Math.ceil(cellSize);
-          const h = Math.ceil(cellSize);
-          ctx.fillRect(x, y, w, h);
+    for (let i = 0; i < align.length; i++) {
+      for (let j = 0; j < align.length; j++) {
+        if ((i === 0 && j === 0) || (i === 0 && j === align.length - 1) || (i === align.length - 1 && j === 0)) continue;
+        const r0 = align[i], c0 = align[j];
+        for (let r = -2; r <= 2; r++) {
+          for (let c = -2; c <= 2; c++) {
+            setFn(r0 + r, c0 + c, Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0));
+          }
         }
       }
     }
 
-    if (includeCaption) {
-      ctx.fillStyle = palette.text;
-      ctx.font = "800 44px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(caption, size / 2, size + 44);
+    for (let i = 8; i < size - 8; i++) { setFn(6, i, i % 2 === 0); setFn(i, 6, i % 2 === 0); }
+    setFn(size - 8, 8, 1);
+
+    for (let i = 0; i < 9; i++) {
+      if (i !== 6) { setFn(8, i, 0); setFn(i, 8, 0); }
+      if (i < 8) setFn(8, size - 1 - i, 0);
+      if (i < 7) setFn(size - 1 - i, 8, 0);
+    }
+
+    if (ver >= 7) {
+      const vb = VER_BITS[ver];
+      for (let i = 0; i < 18; i++) {
+        const bit = (vb >> i) & 1, r = Math.floor(i / 3), c = size - 11 + (i % 3);
+        setFn(r, c, bit); setFn(c, r, bit);
+      }
+    }
+
+    let bitIdx = 0;
+    for (let col = size - 1, dir = -1; col > 0; col -= 2, dir = -dir) {
+      if (col === 6) col--;
+      for (let step = 0; step < size; step++) {
+        const r = dir === -1 ? size - 1 - step : step;
+        for (let dx = 0; dx < 2; dx++) {
+          const c = col - dx;
+          if (!fn[r][c]) {
+            const cw = stream[bitIdx >> 3] || 0;
+            grid[r][c] = (cw >> (7 - (bitIdx & 7))) & 1;
+            bitIdx++;
+          }
+        }
+      }
+    }
+
+    const maskFns = [
+      (r, c) => (r + c) % 2 === 0,
+      (r, c) => r % 2 === 0,
+      (r, c) => c % 3 === 0,
+      (r, c) => (r + c) % 3 === 0,
+      (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+      (r, c) => ((r * c) % 2 + (r * c) % 3) === 0,
+      (r, c) => (((r * c) % 2 + (r * c) % 3) % 2) === 0,
+      (r, c) => (((r + c) % 2 + (r * c) % 3) % 2) === 0
+    ];
+
+    let bestGrid = null, bestScore = Infinity;
+    maskFns.forEach((mFn, mIdx) => {
+      const cand = grid.map((row, r) => row.map((v, c) => fn[r][c] ? v : (v ^ (mFn(r, c) ? 1 : 0))));
+      let d = mIdx << 10;
+      for (let i = 4; i >= 0; i--) if ((d >> (i + 10)) & 1) d ^= (0x537 << i);
+      const fmt = ((mIdx << 10) | d) ^ 0x5412;
+
+      const f1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+      const f2 = [[size-1,8],[size-2,8],[size-3,8],[size-4,8],[size-5,8],[size-6,8],[size-7,8],[8,size-8],[8,size-7],[8,size-6],[8,size-5],[8,size-4],[8,size-3],[8,size-2],[8,size-1]];
+      for (let i = 0; i < 15; i++) {
+        const b = (fmt >> (14 - i)) & 1;
+        cand[f1[i][0]][f1[i][1]] = b;
+        cand[f2[i][0]][f2[i][1]] = b;
+      }
+
+      let score = 0, darkCount = 0;
+      for (let r = 0; r < size; r++) {
+        let runR = 1, runC = 1;
+        for (let c = 0; c < size; c++) {
+          if (cand[r][c]) darkCount++;
+          if (c > 0) {
+            runR = cand[r][c] === cand[r][c - 1] ? runR + 1 : 1;
+            if (runR === 5) score += 3; else if (runR > 5) score += 1;
+            runC = cand[c][r] === cand[c - 1][r] ? runC + 1 : 1;
+            if (runC === 5) score += 3; else if (runC > 5) score += 1;
+          }
+          if (r < size - 1 && c < size - 1) {
+            const s = cand[r][c] + cand[r + 1][c] + cand[r][c + 1] + cand[r + 1][c + 1];
+            if (s === 0 || s === 4) score += 3;
+          }
+        }
+      }
+      score += Math.floor(Math.abs(darkCount * 100 / (size * size) - 50) / 5) * 10;
+      if (score < bestScore) { bestScore = score; bestGrid = cand; }
+    });
+
+    return { size, grid: bestGrid };
+  }
+
+  return { make };
+})();
+
+let currentTheme = "print";
+let lastQr = null;
+
+const urlInput = document.getElementById("urlInput");
+const captionInput = document.getElementById("captionInput");
+const toolSelect = document.getElementById("toolSelect");
+const showCaption = document.getElementById("showCaption");
+
+function getPalette() {
+  return currentTheme === "dark"
+    ? { bg: "#0f172a", fg: "#38bdf8", text: "#f8fafc" }
+    : { bg: "#ffffff", fg: "#0f172a", text: "#0f172a" };
+}
+
+function renderQR() {
+  const url = urlInput.value.trim() || "https://rchetram.com";
+  const caption = captionInput.value.trim();
+  const hasCap = showCaption.checked && caption.length > 0;
+  const pal = getPalette();
+
+  document.getElementById("encodedPreview").textContent = url;
+  lastQr = QR.make(url);
+
+  const quiet = 4;
+  const total = lastQr.size + quiet * 2;
+  const size = 1024;
+  const extraH = hasCap ? 116 : 0;
+
+  const canvas = document.getElementById("qrCanvas");
+  canvas.width = size;
+  canvas.height = size + extraH;
+
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = pal.bg;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const cell = size / total;
+  ctx.fillStyle = pal.fg;
+  for (let r = 0; r < lastQr.size; r++) {
+    for (let c = 0; c < lastQr.size; c++) {
+      if (lastQr.grid[r][c]) {
+        ctx.fillRect(
+          Math.floor((c + quiet) * cell),
+          Math.floor((r + quiet) * cell),
+          Math.ceil(cell),
+          Math.ceil(cell)
+        );
+      }
     }
   }
 
-  function getSlug() {
-    const raw = document.getElementById("urlInput").value.trim().replace(/^https?:\/\//i, "").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
-    return raw || "rchetram-com";
+  if (hasCap) {
+    ctx.fillStyle = pal.text;
+    ctx.font = "800 44px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(caption, size / 2, size + 44);
   }
+}
 
-  function downloadPNG() {
-    const canvas = document.getElementById("qrCanvas");
-    const link = document.createElement("a");
-    link.download = `qr-${getSlug()}.png`;
-    link.href = canvas.toDataURL("image/png");
-    link.click();
+document.querySelectorAll(".preset-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const url = btn.dataset.url;
+    urlInput.value = url;
+    captionInput.value = btn.dataset.cap;
+    for (let i = 0; i < toolSelect.options.length; i++) {
+      if (toolSelect.options[i].value.startsWith(url + "|")) {
+        toolSelect.selectedIndex = i;
+        break;
+      }
+    }
+    renderQR();
+  });
+});
+
+toolSelect.addEventListener("change", () => {
+  const [url, cap] = toolSelect.value.split("|");
+  urlInput.value = url;
+  captionInput.value = cap;
+  document.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", b.dataset.url === url));
+  renderQR();
+});
+
+urlInput.addEventListener("input", () => {
+  document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+  captionInput.value = urlInput.value.trim().replace(/^https?:\/\//i, "").replace(/\/$/, "") || "rchetram.com";
+  renderQR();
+});
+
+captionInput.addEventListener("input", renderQR);
+showCaption.addEventListener("change", renderQR);
+
+document.getElementById("themePrint").addEventListener("click", () => {
+  currentTheme = "print";
+  document.getElementById("themePrint").classList.add("active");
+  document.getElementById("themeDark").classList.remove("active");
+  renderQR();
+});
+
+document.getElementById("themeDark").addEventListener("click", () => {
+  currentTheme = "dark";
+  document.getElementById("themeDark").classList.add("active");
+  document.getElementById("themePrint").classList.remove("active");
+  renderQR();
+});
+
+function getSlug() {
+  return urlInput.value.trim().replace(/^https?:\/\//i, "").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "") || "rchetram-com";
+}
+
+document.getElementById("btnPng").addEventListener("click", () => {
+  const link = document.createElement("a");
+  link.download = `qr-${getSlug()}.png`;
+  link.href = document.getElementById("qrCanvas").toDataURL("image/png");
+  link.click();
+});
+
+document.getElementById("btnSvg").addEventListener("click", () => {
+  if (!lastQr) return;
+  const pal = getPalette();
+  const cap = captionInput.value.trim();
+  const hasCap = showCaption.checked && cap.length > 0;
+  const quiet = 4, scale = 16, width = (lastQr.size + quiet * 2) * scale;
+  const height = width + (hasCap ? 64 : 0);
+
+  let rects = "";
+  for (let r = 0; r < lastQr.size; r++) {
+    for (let c = 0; c < lastQr.size; c++) {
+      if (lastQr.grid[r][c]) {
+        rects += `<rect x="${(c + quiet) * scale}" y="${(r + quiet) * scale}" width="${scale}" height="${scale}" fill="${pal.fg}"/>`;
+      }
+    }
   }
+  const safeCap = cap.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const capEl = hasCap ? `<text x="${width / 2}" y="${width + 32}" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif" font-size="24" font-weight="800" fill="${pal.text}" text-anchor="middle">${safeCap}</text>` : "";
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}"><rect width="${width}" height="${height}" fill="${pal.bg}"/>${rects}${capEl}</svg>`;
 
-  function downloadSVG() {
-    if (!lastQrObj) return;
-    const palette = getPalette();
-    const caption = document.getElementById("captionInput").value.trim();
-    const includeCaption = document.getElementById("showCaption").checked && caption.length > 0;
+  const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+  const a = document.createElement("a");
+  a.download = `qr-${getSlug()}.svg`;
+  a.href = URL.createObjectURL(blob);
+  a.click();
+});
 
-    const count = lastQrObj.getModuleCount();
-    const quiet = 4;
-    const total = count + quiet * 2;
-    const scale = 16;
-    const width = total * scale;
-    const extraH = includeCaption ? 64 : 0;
-    const height = width + extraH;
-
-    let rects = "";
-    for (let r = 0; r < count; r++) {
-      for (let c = 0; c < count; c++) {
-        if (lastQrObj.isDark(r, c)) {
-          rects += `<rect x="${(c + quiet) * scale}" y="${(r + quiet) * scale
+renderQR();
+</script>
+</body>
+</html>
