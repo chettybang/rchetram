@@ -4,8 +4,28 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0f172a">
-  <title>Ryan Chetram, MD — Curriculum Vitae</title>
-  <meta name="description" content="Curriculum Vitae of Ryan Chetram, MD — Board-Eligible Family Medicine Physician relocating to Houston, TX.">
+  <title>About &amp; Curriculum Vitae | Ryan A. Chetram, MD</title>
+  <meta name="description" content="Curriculum Vitae, residency training, licensure, quality improvement projects, and clinical profile of Ryan A. Chetram, MD.">
+  <script>
+    // =========================================================================
+    // SUBPAGE GUARD + 30-MINUTE AUTO-LOCK SYNC
+    // =========================================================================
+    (function () {
+      const STORAGE_KEY = "rchetram_portal_unlocked";
+      const ACTIVITY_KEY = "rchetram_last_activity";
+      const IDLE_LIMIT_MS = 30 * 60 * 1000;
+
+      const unlocked = localStorage.getItem(STORAGE_KEY) === "true";
+      const lastActive = parseInt(localStorage.getItem(ACTIVITY_KEY) || "0", 10);
+      if (!unlocked || !lastActive || (Date.now() - lastActive > IDLE_LIMIT_MS)) {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(ACTIVITY_KEY);
+        window.location.replace("/hub/");
+        return;
+      }
+      localStorage.setItem(ACTIVITY_KEY, String(Date.now()));
+    })();
+  </script>
   <style>
     :root {
       --bg: #0f172a;
@@ -14,481 +34,382 @@
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.12);
-      --success: #34d399;
-      --warning: #fbbf24;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --purple: #c084fc;
+      --rose: #fb7185;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text-main);
       min-height: 100vh;
-      padding: 28px 16px 48px;
+      padding: 18px 14px 56px;
       line-height: 1.55;
     }
+
     .container {
-      max-width: 880px;
+      width: 100%;
+      max-width: 860px;
       margin: 0 auto;
     }
 
-    /* Top Action Bar */
-    .top-nav {
+    header {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 24px;
-      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
     }
-    .nav-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      color: var(--text-muted);
-      padding: 8px 16px;
-      border-radius: 20px;
-      font-size: 0.85rem;
-      font-weight: 600;
+    .back-link {
       text-decoration: none;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .nav-btn:hover {
       color: var(--accent);
-      border-color: var(--accent);
+      font-weight: 700;
+      font-size: 0.9rem;
     }
-    .nav-btn.primary {
-      background: var(--accent);
-      color: #0f172a;
-      border-color: var(--accent);
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    .nav-btn.primary:hover {
-      background: #0284c7;
-      color: #ffffff;
+    .timer-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .lock-btn {
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lock-btn:hover {
+      border-color: var(--rose);
+      color: var(--rose);
     }
 
-    /* Header Card */
     .hero-card {
-      background: var(--card);
-      border: 1px solid var(--card-border);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(30, 41, 59, 0.96));
+      border: 1px solid rgba(56, 189, 248, 0.4);
       border-radius: 16px;
-      padding: 28px;
-      margin-bottom: 18px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-    }
-    .hero-top {
+      padding: 20px 18px;
+      margin-bottom: 16px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 16px;
+      gap: 14px;
       flex-wrap: wrap;
-      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     }
     h1 {
-      font-size: 2.1rem;
+      font-size: 1.65rem;
       font-weight: 800;
       color: #ffffff;
-      letter-spacing: -0.02em;
-      line-height: 1.2;
+      letter-spacing: -0.01em;
     }
-    .role-title {
-      font-size: 1.05rem;
-      font-weight: 600;
-      color: var(--accent);
-      margin-top: 4px;
-    }
-    .relocation-note {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(52, 211, 153, 0.12);
-      border: 1px solid rgba(52, 211, 153, 0.3);
-      color: var(--success);
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-size: 0.8rem;
+    .role-line {
+      font-size: 0.95rem;
       font-weight: 700;
-      letter-spacing: 0.02em;
-    }
-    .contact-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      padding-top: 14px;
-      border-top: 1px solid var(--card-border);
-    }
-    .contact-row a {
       color: var(--accent);
-      text-decoration: none;
-      font-weight: 600;
+      margin-top: 2px;
     }
-    .contact-row a:hover {
-      text-decoration: underline;
+    .meta-line {
+      font-size: 0.83rem;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+    .print-btn {
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      background: #0f172a;
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .print-btn:hover {
+      background: var(--accent);
+      color: #0f172a;
     }
 
-    /* Section Cards */
     .cv-section {
       background: var(--card);
       border: 1px solid var(--card-border);
-      border-radius: 14px;
-      padding: 24px;
-      margin-bottom: 18px;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
     }
     .section-title {
-      font-size: 0.82rem;
+      font-size: 0.9rem;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.05em;
       color: var(--accent);
-      margin-bottom: 16px;
-      padding-bottom: 8px;
       border-bottom: 1px solid var(--card-border);
-    }
-    .summary-text {
-      font-size: 0.94rem;
-      color: var(--text-main);
+      padding-bottom: 7px;
+      margin-bottom: 12px;
     }
 
-    /* Pill Tags for Interests & Procedures */
-    .pill-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .interest-pill {
-      background: var(--accent-soft);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      color: var(--accent);
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-    .proc-pill {
-      background: #0f172a;
-      border: 1px solid var(--card-border);
-      color: var(--text-main);
-      padding: 7px 13px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 500;
-    }
-
-    /* Experience / Education Entries */
     .entry {
-      margin-bottom: 18px;
+      margin-bottom: 12px;
     }
     .entry:last-child {
       margin-bottom: 0;
     }
-    .entry-header {
+    .entry-top {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 4px;
     }
     .entry-title {
-      font-size: 1.05rem;
-      font-weight: 700;
+      font-size: 0.98rem;
+      font-weight: 800;
       color: #ffffff;
     }
     .entry-date {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--emerald);
     }
     .entry-sub {
-      font-size: 0.9rem;
-      font-weight: 500;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-top: 1px;
+    }
+    .entry-desc {
+      font-size: 0.83rem;
       color: var(--text-muted);
-      margin-bottom: 10px;
-    }
-    ul.cv-list {
-      padding-left: 18px;
-      font-size: 0.91rem;
-      color: var(--text-main);
-    }
-    ul.cv-list li {
-      margin-bottom: 7px;
-    }
-    ul.cv-list li:last-child {
-      margin-bottom: 0;
+      margin-top: 4px;
     }
 
-    /* Two-Column Grid */
-    .two-col {
+    .cred-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+      gap: 10px;
     }
-    .mini-box {
+    .cred-box {
       background: #0f172a;
       border: 1px solid var(--card-border);
       border-radius: 10px;
-      padding: 16px;
+      padding: 11px 13px;
     }
-    .mini-box h3 {
-      font-size: 0.88rem;
-      font-weight: 700;
+    .cred-lbl {
+      font-size: 0.7rem;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: var(--success);
-      margin-bottom: 10px;
-    }
-    .mini-box.in-process h3 {
-      color: var(--warning);
-    }
-    .mini-box ul {
-      padding-left: 16px;
-      font-size: 0.88rem;
-      color: var(--text-main);
-    }
-    .mini-box li {
-      margin-bottom: 6px;
-    }
-    .mini-box li:last-child {
-      margin-bottom: 0;
-    }
-
-    /* Memberships Grid */
-    .member-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 10px;
-    }
-    .member-item {
-      background: #0f172a;
-      border: 1px solid var(--card-border);
-      border-radius: 8px;
-      padding: 10px 14px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--text-main);
-    }
-
-    footer {
-      text-align: center;
-      font-size: 0.82rem;
       color: var(--text-muted);
-      margin-top: 28px;
+    }
+    .cred-val {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+    .cred-sub {
+      font-size: 0.76rem;
+      color: var(--emerald);
+      margin-top: 2px;
     }
 
-    @media (max-width: 640px) {
-      h1 { font-size: 1.7rem; }
-      .two-col { grid-template-columns: 1fr; }
+    .bullet-list {
+      padding-left: 18px;
+      display: grid;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+    }
+    .bullet-list strong {
+      color: #ffffff;
     }
 
-    /* Crisp White-Paper Executive Print Layout */
     @media print {
       body {
-        background: #ffffff !important;
-        color: #0f172a !important;
+        background: #ffffff;
+        color: #111827;
         padding: 0;
-        font-size: 10pt;
       }
-      .top-nav, footer, .digital-health-card { display: none !important; }
-      .hero-card, .cv-section, .mini-box, .member-item {
+      header, .print-btn {
+        display: none !important;
+      }
+      .hero-card, .cv-section, .cred-box {
         background: #ffffff !important;
-        border: 1px solid #cbd5e1 !important;
+        border: 1px solid #d1d5db !important;
         box-shadow: none !important;
-        padding: 12px 14px !important;
-        margin-bottom: 10px !important;
-        break-inside: avoid;
+        color: #111827 !important;
       }
-      h1, .entry-title, .member-item { color: #0f172a !important; }
-      .role-title, .section-title, .entry-date, .contact-row a { color: #0369a1 !important; }
-      .relocation-note, .entry-sub, .contact-row, ul.cv-list, .summary-text, .mini-box li { color: #334155 !important; }
-      .status-pill, .mini-box h3 {
-        border-color: #059669 !important;
-        color: #059669 !important;
-        background: transparent !important;
+      h1, .entry-title, .cred-val, .bullet-list strong {
+        color: #111827 !important;
       }
-      .mini-box.in-process h3 { color: #b45309 !important; }
-      .interest-pill, .proc-pill {
-        background: #f8fafc !important;
-        border: 1px solid #cbd5e1 !important;
-        color: #0f172a !important;
-        padding: 4px 10px !important;
-        font-size: 8.5pt !important;
+      .role-line, .section-title {
+        color: #0369a1 !important;
+      }
+      .entry-sub, .entry-desc, .meta-line, .bullet-list, .cred-lbl {
+        color: #374151 !important;
+      }
+      .entry-date, .cred-sub {
+        color: #047857 !important;
       }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <nav class="top-nav">
-      <a href="/" class="nav-btn">← rchetram.com</a>
-      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-        <a href="/chetmed/" class="nav-btn">🩺 ChetMed Clinical Suite</a>
-        <button type="button" class="nav-btn primary" onclick="window.print()">🖨️ Print / Save PDF</button>
+    <header>
+      <a href="/hub/" class="back-link">← Back to Hub</a>
+      <div class="header-actions">
+        <span class="timer-pill" id="idleStatus">Auto-lock: 30m</span>
+        <button type="button" class="lock-btn" onclick="lockNow()">🔒 Lock</button>
       </div>
-    </nav>
+    </header>
 
-    <!-- Header -->
-    <section class="hero-card">
-      <div class="hero-top">
-        <div>
-          <h1>Ryan Chetram, MD</h1>
-          <div class="role-title">Attending Family Medicine Physician | Available September 2027</div>
-          <div class="relocation-note">Currently Lake Charles, LA • Relocating Home to Houston, TX Post-Graduation From Residency (July 2027)</div>
-        </div>
-        <span class="status-pill">● Available September 2027</span>
+    <div class="hero-card">
+      <div>
+        <h1>Ryan A. Chetram, MD</h1>
+        <div class="role-line">PGY-3 Family Medicine Resident Physician</div>
+        <div class="meta-line">LSUHSC Lake Charles Family Medicine Residency • Lake Charles, LA</div>
+        <div class="meta-line">Relocating to Greater Houston, TX (Katy / Sugar Land / Cypress) • Summer 2027</div>
       </div>
-      <div class="contact-row">
-        <span>📞 <a href="tel:8325042377">(832) 504-2377</a></span>
-        <span>✉️ <a href="mailto:chetramryanmd@gmail.com">chetramryanmd@gmail.com</a></span>
-        <span>🌐 <a href="https://rchetram.com">rchetram.com</a></span>
-        <span>🩺 <a href="/chetmed/">rchetram.com/chetmed</a></span>
-      </div>
-    </section>
+      <button type="button" class="print-btn" onclick="window.print()">🖨️ Print / Save PDF</button>
+    </div>
 
-    <!-- Summary -->
+    <!-- Postgraduate Training & Education -->
     <section class="cv-section">
-      <h2 class="section-title">Summary</h2>
-      <p class="summary-text">
-        Board-Eligible Family Medicine PGY-3 Resident with proven ability in management of a high-volume medically complex outpatient continuity panel spanning chronic disease, pediatrics, psychiatry, OB/GYN, &amp; geriatrics, with strong focus on evidence-based chronic disease management, preventive care, and a broad range of in-office procedural skills. Deeply committed to long-term patient relationships. Seeking a longitudinal primary care practice in the Houston area that includes chronic disease management, preventive care, common office procedures, behavioral health &amp; care of adolescent patients.
-      </p>
-    </section>
-
-    <!-- Clinical Interests -->
-    <section class="cv-section">
-      <h2 class="section-title">Clinical Interests</h2>
-      <div class="pill-wrap">
-        <span class="interest-pill">Preventive Medicine</span>
-        <span class="interest-pill">Chronic Disease Management</span>
-        <span class="interest-pill">Behavioral Health</span>
-        <span class="interest-pill">Urgent / Acute Care</span>
-        <span class="interest-pill">Adolescent Medicine</span>
-      </div>
-    </section>
-
-    <!-- Post-Graduate Training & Experience -->
-    <section class="cv-section">
-      <h2 class="section-title">Post-Graduate Training &amp; Experience</h2>
+      <div class="section-title">Postgraduate Medical Training &amp; Education</div>
       <div class="entry">
-        <div class="entry-header">
-          <div class="entry-title">LSUHSC Lake Charles Family Medicine Residency Program</div>
-          <div class="entry-date">July 2024 – Present (PGY-3)</div>
+        <div class="entry-top">
+          <div class="entry-title">LSUHSC Lake Charles Family Medicine Residency</div>
+          <div class="entry-date">July 2024 – July 2027 (Expected)</div>
         </div>
-        <div class="entry-sub">Lake Charles, LA</div>
-        <ul class="cv-list">
-          <li>Regularly see &amp; manage 16–20 high-complexity patients while delivering efficient, evidence-based primary care.</li>
-          <li>Maintain a full-spectrum outpatient continuity panel of approximately 250 patients spanning pediatrics, adult medicine, OB/GYN, psychiatry, and geriatrics, optimizing preventive care, chronic disease outcomes, and patient-centered continuity.</li>
-          <li>Demonstrate strong proficiency in outpatient procedural care, including joint injections, skin biopsies, &amp; POCUS.</li>
-          <li>Collaborate with interdisciplinary teams to improve patient flow, reduce delays, and enhance care delivery efficiency.</li>
-          <li>Teach and supervise junior residents and medical students in clinic and on inpatient services, providing bedside teaching on procedures, evidence-based management, and patient communication.</li>
-          <li>Led community outreach on prostate cancer and hypertension awareness in partnership with Lake Charles municipal government; grew the residency's digital community engagement via Instagram.</li>
-        </ul>
+        <div class="entry-sub">PGY-3 Resident Physician • Lake Charles, Louisiana</div>
+        <div class="entry-desc">Full-spectrum outpatient continuity clinic, inpatient adult medicine, pediatrics, women's health, and procedural Family Medicine across FMOLHS clinical sites.</div>
       </div>
-    </section>
 
-    <!-- Digital Health & Clinical Informatics -->
-    <section class="cv-section digital-health-card">
-      <h2 class="section-title">Digital Health &amp; Point-of-Care Innovation</h2>
       <div class="entry">
-        <div class="entry-header">
-          <div class="entry-title">ChetMed — Family Medicine Clinical Decision Suite</div>
-          <div class="entry-date"><a href="/chetmed/" style="color: var(--accent); text-decoration: none;">Launch Live Suite →</a></div>
+        <div class="entry-top">
+          <div class="entry-title">Caribbean Medical University (CMU)</div>
+          <div class="entry-date">Graduated 2024</div>
         </div>
-        <div class="entry-sub">Creator &amp; Developer • rchetram.com/chetmed</div>
-        <ul class="cv-list">
-          <li>Designed and deployed an offline-ready clinical decision support Progressive Web App featuring 18+ point-of-care calculators, IDSA empiric antibiotic guides, perioperative medication hold advisors, and weight-based pediatric dosing tools.</li>
-        </ul>
+        <div class="entry-sub">Doctor of Medicine (MD)</div>
       </div>
     </section>
 
-    <!-- Education -->
+    <!-- Licensure, Certifications & Memberships -->
     <section class="cv-section">
-      <h2 class="section-title">Education</h2>
-      <div class="entry">
-        <div class="entry-header">
-          <div class="entry-title">Doctor of Medicine (MD)</div>
-          <div class="entry-date">2023</div>
+      <div class="section-title">Licensure, Certifications &amp; Professional Societies</div>
+      <div class="cred-grid">
+        <div class="cred-box">
+          <div class="cred-lbl">State Medical Licensure</div>
+          <div class="cred-val">Louisiana (LSBME GETP)</div>
+          <div class="cred-sub">Active • Texas Medical Board (TMB) via FCVS In Progress</div>
         </div>
-        <div class="entry-sub">Caribbean Medical University (CMU), Curaçao / Antigua</div>
-      </div>
-    </section>
-
-    <!-- Licensure & Certifications -->
-    <section class="cv-section">
-      <h2 class="section-title">Licensure &amp; Certifications</h2>
-      <div class="two-col">
-        <div class="mini-box">
-          <h3>Active</h3>
-          <ul>
-            <li>LSBME GETP License #341601</li>
-            <li>DEA Registration</li>
-            <li>ACLS (AHA, valid through 04/2027)</li>
-          </ul>
+        <div class="cred-box">
+          <div class="cred-lbl">Federal Registration</div>
+          <div class="cred-val">Active Residency DEA</div>
+          <div class="cred-sub">Schedules II–V</div>
         </div>
-        <div class="mini-box in-process">
-          <h3>In Process</h3>
-          <ul>
-            <li>Board Eligible (ABFM) — Exam anticipated in April 2027</li>
-            <li>Unrestricted Medical License: Texas &amp; Louisiana</li>
-          </ul>
+        <div class="cred-box">
+          <div class="cred-lbl">Life Support Certifications</div>
+          <div class="cred-val">AHA ACLS &amp; NRP</div>
+          <div class="cred-sub">ACLS Valid Through April 2027</div>
+        </div>
+        <div class="cred-box">
+          <div class="cred-lbl">Professional Memberships</div>
+          <div class="cred-val">AAFP • ABFM • LAFP</div>
+          <div class="cred-sub">Active Resident Member</div>
         </div>
       </div>
     </section>
 
-    <!-- Selected Procedures -->
+    <!-- Quality Improvement & Clinical Innovation -->
     <section class="cv-section">
-      <h2 class="section-title">Selected Procedures With Proficiency</h2>
-      <div class="pill-wrap">
-        <span class="proc-pill">Joint Injections</span>
-        <span class="proc-pill">Skin Biopsies (Punch, Excision, Shave)</span>
-        <span class="proc-pill">Incision &amp; Drainage</span>
-        <span class="proc-pill">Cryotherapy</span>
-        <span class="proc-pill">Nexplanon Placement</span>
-        <span class="proc-pill">Pap Smear</span>
-        <span class="proc-pill">Colposcopy &amp; Endometrial Biopsy</span>
-        <span class="proc-pill">Laceration Repair</span>
-        <span class="proc-pill">Point-of-Care Ultrasound (POCUS)</span>
-        <span class="proc-pill">Cerumen Removal</span>
-        <span class="proc-pill">Chest X-Ray &amp; EKG Interpretation</span>
-      </div>
-    </section>
-
-    <!-- Clinical Skills -->
-    <section class="cv-section">
-      <h2 class="section-title">Clinical Skills</h2>
-      <ul class="cv-list">
-        <li>Patient-Centered Communication &amp; Longitudinal Relationship Building</li>
-        <li>Management of Behavioral Health &amp; Psychiatric Care</li>
-        <li>High-Acuity Multi-Patient Management</li>
-        <li>Epic EHR (including telehealth workflows &amp; billing)</li>
-        <li>Preventive Care Guidelines &amp; Chronic Disease Management</li>
-        <li>Multidisciplinary Team Leadership</li>
-        <li>Health Education &amp; Patient Counseling</li>
+      <div class="section-title">Quality Improvement &amp; Clinical Informatics</div>
+      <ul class="bullet-list">
+        <li>
+          <strong>ABFM MOC-AM Performance Improvement (PI) Project (2026):</strong> Designed and implemented standardized Epic After Visit Summary (AVS) SmartPhrases (<code>.AVSGENERAL</code>, <code>.AVSHTN</code>, <code>.AVSWELLNESS</code>) to improve patient health literacy, home blood pressure monitoring adherence, and red-flag return precautions.
+        </li>
+        <li>
+          <strong>ChetMed Clinical Decision Support Suite (2026):</strong> Architected and deployed an offline-capable Progressive Web App (<code>rchetram.com</code>) housing 19 point-of-care Family Medicine calculators, dosing guides, contraceptive advisors, and outpatient wRVU productivity tools.
+        </li>
+        <li>
+          <strong>Ambient AI Scribe &amp; EHR Workflow Optimization:</strong> Developed structured Epic landing-pad templates and Suki / Doximity AI Scribe prompts to streamline outpatient documentation accuracy and reduce note bloat.
+        </li>
       </ul>
     </section>
 
-    <!-- Professional Memberships -->
+    <!-- Presentations & Community Outreach -->
     <section class="cv-section">
-      <h2 class="section-title">Professional Memberships</h2>
-      <div class="member-grid">
-        <div class="member-item">American Academy of Family Physicians (AAFP)</div>
-        <div class="member-item">American Board of Family Medicine (ABFM)</div>
-        <div class="member-item">Louisiana Academy of Family Physicians (LAFP)</div>
-        <div class="member-item">Texas Academy of Family Physicians (TAFP)</div>
-      </div>
+      <div class="section-title">Didactic Presentations &amp; Community Health Outreach</div>
+      <ul class="bullet-list">
+        <li>
+          <strong>Family Medicine Grand Rounds:</strong> <em>Bacterial Superinfection in Influenza A Pneumonia</em> — Pathophysiology, empiric antimicrobial stewardship, and inpatient management review.
+        </li>
+        <li>
+          <strong>Residency Clinical Conference:</strong> <em>Evidence-Based Obesity Pharmacotherapy</em> — GLP-1/GIP receptor agonist titration, contraindications, and non-incretin pharmacotherapy options.
+        </li>
+        <li>
+          <strong>Community Prostate Cancer Awareness Outreach (Lake Charles, LA):</strong> Organized and led a community health education forum alongside local civic leadership covering PSA screening shared decision-making and early detection.
+        </li>
+        <li>
+          <strong>Community Hypertension Screening &amp; Education Initiative:</strong> Led blood pressure screening sessions, home cuff technique demonstrations, and DASH lifestyle counseling for local residents.
+        </li>
+      </ul>
     </section>
-
-    <footer>
-      <p>References available upon request • Ryan Chetram, MD • rchetram.com</p>
-    </footer>
   </div>
+
+<script>
+  const STORAGE_KEY = "rchetram_portal_unlocked";
+  const ACTIVITY_KEY = "rchetram_last_activity";
+  const IDLE_LIMIT_MS = 30 * 60 * 1000;
+
+  ["click", "keydown", "touchstart", "scroll"].forEach(evt => {
+    window.addEventListener(evt, () => {
+      if (localStorage.getItem(STORAGE_KEY) === "true") {
+        localStorage.setItem(ACTIVITY_KEY, String(Date.now()));
+      }
+    }, { passive: true });
+  });
+
+  setInterval(() => {
+    const last = parseInt(localStorage.getItem(ACTIVITY_KEY) || "0", 10);
+    const remaining = Math.max(0, IDLE_LIMIT_MS - (Date.now() - last));
+    if (remaining === 0) {
+      lockNow();
+    } else {
+      const mins = Math.ceil(remaining / 60000);
+      document.getElementById("idleStatus").textContent = `Auto-lock: ${mins}m`;
+    }
+  }, 15000);
+
+  function lockNow() {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(ACTIVITY_KEY);
+    window.location.replace("/hub/");
+  }
+</script>
 </body>
 </html>
