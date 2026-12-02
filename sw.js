@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rchetram-clinical-v21';
+const CACHE_NAME = 'rchetram-clinical-v22';
 
 const ASSETS_TO_CACHE = [
   '/',
@@ -46,8 +46,8 @@ const ASSETS_TO_CACHE = [
   '/medicaid/index.html',
   '/prices/',
   '/prices/index.html',
-  '/rvu/',
-  '/rvu/index.html'
+'/wrvu/',
+'/wrvu/index.html'
   '/hub/',
   '/hub/index.html'
 
