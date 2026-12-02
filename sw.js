@@ -1,13 +1,24 @@
-const CACHE_NAME = 'rchetram-clinical-v22';
+const CACHE_NAME = 'rchetram-clinical-v25';
 
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
   '/manifest.json',
-  '/about/',
-  '/about/index.html',
   '/chetmed/',
   '/chetmed/index.html',
+  '/hub/',
+  '/hub/index.html',
+  '/phrases/',
+  '/phrases/index.html',
+  '/qr/',
+  '/qr/index.html',
+  'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js',
+  '/about/',
+  '/about/index.html',
+  '/analog/',
+  '/analog/index.html',
+  '/lab/',
+  '/lab/index.html',
   '/reveal/',
   '/reveal/index.html',
   '/antibiotics-guide/',
@@ -46,17 +57,14 @@ const ASSETS_TO_CACHE = [
   '/medicaid/index.html',
   '/prices/',
   '/prices/index.html',
-'/wrvu/',
-'/wrvu/index.html'
-  '/hub/',
-  '/hub/index.html'
-
+  '/wrvu/',
+  '/wrvu/index.html'
 ];
 
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(ASSETS_TO_CACHE))
+      .then(cache => Promise.allSettled(ASSETS_TO_CACHE.map(url => cache.add(url))))
       .then(() => self.skipWaiting())
   );
 });
@@ -72,7 +80,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
 
-  // Network-first for HTML pages so updates appear immediately online, with offline cache fallback
+  // Network-first for HTML pages so updates show up immediately online, with offline fallback
   if (event.request.mode === 'navigate' || event.request.headers.get('accept')?.includes('text/html')) {
     event.respondWith(
       fetch(event.request)
@@ -86,7 +94,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Cache-first for static assets
+  // Cache-first for static assets & CDN scripts
   event.respondWith(
     caches.match(event.request).then(cached => cached || fetch(event.request))
   );
