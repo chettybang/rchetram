@@ -283,6 +283,7 @@
       <div class="preset-pills" id="presetPills">
         <button type="button" class="preset-btn active" data-url="https://rchetram.com" data-cap="rchetram.com" onclick="selectPreset(this)">ChetMed Home</button>
         <button type="button" class="preset-btn" data-url="https://rchetram.com/hub" data-cap="rchetram.com/hub" onclick="selectPreset(this)">Portal Hub</button>
+        <button type="button" class="preset-btn" data-url="https://rchetram.com/phosphate/" data-cap="ChetMed • Phosphorus" onclick="selectPreset(this)">Phosphorus</button>
         <button type="button" class="preset-btn" data-url="https://rchetram.com/antibiotics-guide/" data-cap="ChetMed • Antibiotics" onclick="selectPreset(this)">Antibiotic Guide</button>
         <button type="button" class="preset-btn" data-url="https://rchetram.com/wrvu/" data-cap="ChetMed • Outpatient wRVU" onclick="selectPreset(this)">Outpatient wRVU</button>
         <button type="button" class="preset-btn" data-url="https://rchetram.com/prices/" data-cap="ChetMed • Rx Prices" onclick="selectPreset(this)">Rx Prices</button>
@@ -511,28 +512,4 @@
     for (let r = 0; r < count; r++) {
       for (let c = 0; c < count; c++) {
         if (lastQrObj.isDark(r, c)) {
-          rects += `<rect x="${(c + quiet) * scale}" y="${(r + quiet) * scale}" width="${scale}" height="${scale}" fill="${palette.fg}"/>`;
-        }
-      }
-    }
-
-    const safeCap = caption.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    const textEl = includeCaption
-      ? `<text x="${width / 2}" y="${width + 32}" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif" font-size="24" font-weight="800" fill="${palette.text}" text-anchor="middle">${safeCap}</text>`
-      : "";
-
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}"><rect width="${width}" height="${height}" fill="${palette.bg}"/>${rects}${textEl}</svg>`;
-
-    const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.download = `qr-${getSlug()}.svg`;
-    link.href = url;
-    link.click();
-    URL.revokeObjectURL(url);
-  }
-
-  renderQR();
-</script>
-</body>
-</html>
+          rects += `<rect x="${(c + quiet) * scale}" y="${(r + quiet) * scale
