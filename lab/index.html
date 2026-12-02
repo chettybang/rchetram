@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <title>Personal Lab &amp; Sandbox | Ryan A. Chetram</title>
+  <meta name="description" content="Experimental utilities, Braille puzzle decoder, iOS Shortcuts/Delta launcher, AI prompt rulesets, and garage specs.">
+  <script>
+    // =========================================================================
+    // SUBPAGE GUARD + 30-MINUTE AUTO-LOCK SYNC
+    // =========================================================================
+    (function () {
+      const STORAGE_KEY = "rchetram_portal_unlocked";
+      const ACTIVITY_KEY = "rchetram_last_activity";
+      const IDLE_LIMIT_MS = 30 * 60 * 1000;
+
+      const unlocked = localStorage.getItem(STORAGE_KEY) === "true";
+      const lastActive = parseInt(localStorage.getItem(ACTIVITY_KEY) || "0", 10);
+      if (!unlocked || !lastActive || (Date.now() - lastActive > IDLE_LIMIT_MS)) {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(ACTIVITY_KEY);
+        window.location.replace("/hub/");
+        return;
+      }
+      localStorage.setItem(ACTIVITY_KEY, String(Date.now()));
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --purple: #c084fc;
+      --purple-soft: rgba(192, 132, 252, 0.14);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.14);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 18px 14px 56px;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .back-link {
+      text-decoration: none;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .timer-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .lock-btn {
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+    .subtitle {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    }
+    .panel-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .t-purple { color: var(--purple); }
+    .t-cyan { color: var(--accent); }
+    .t-emerald { color: var(--emerald); }
+
+    /* Interactive 6-Dot Braille Decoder (Uteyan Ruins / Pokémon Amethyst) */
+    .braille-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .dot-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 38px);
+      gap: 8px;
+    }
+    .dot-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2px solid var(--card-border);
+      background: #1e293b;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .dot-btn.on {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: #0f172a;
+    }
+    .braille-out {
+      flex: 1 1 200px;
+      min-width: 0;
+    }
+    .decoded-letter {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--purple);
+    }
+    .decoded-word {
+      margin-top: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      color: #ffffff;
+      background: #1e293b;
+      padding: 6px 10px;
+      border-radius: 8px;
+      min-height: 34px;
+      word-break: break-all;
+    }
+    .mini-btns {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .mini-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mini-btn.primary {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: #0f172a;
+    }
+
+    .notes-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+      gap: 10px;
+    }
+    .note-card {
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.81rem;
+      color: #cbd5e1;
+    }
+    .note-card strong {
+      color: #ffffff;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    /* Garage Fleet Cards */
+    .fleet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+      gap: 10px;
+    }
+    .car-card {
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 13px;
+    }
+    .car-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .car-name {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .fuel-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      white-space: nowrap;
+    }
+    .fuel-badge.prem {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border: 1px solid rgba(251, 113, 133, 0.4);
+    }
+
+    /* AI System Prompt Scratchpad */
+    .scratchpad {
+      width: 100%;
+      min-height: 110px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      resize: vertical;
+      outline: none;
+    }
+    .scratchpad:focus { border-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="/hub/" class="back-link">← Back to Hub</a>
+      <div class="header-actions">
+        <span class="timer-pill" id="idleStatus">Auto-lock: 30m</span>
+        <button type="button" class="lock-btn" onclick="lockNow()">🔒 Lock</button>
+      </div>
+    </header>
+
+    <h1>🧪 Personal Lab &amp; Automation Sandbox</h1>
+    <p class="subtitle">Retro handheld field tools, iOS Shortcuts / Delta deep-link helpers, AI prompt scratchpad, and family fleet quick specs.</p>
+
+    <!-- Pokémon Amethyst & Braille Cipher Decoder -->
+    <section class="panel">
+      <div class="panel-title t-purple">
+        <span>🎮 Pokémon Amethyst (v1.4.3) &amp; Uteyan Ruins Braille Decoder</span>
+      </div>
+
+      <div class="braille-wrap">
+        <div class="dot-grid">
+          <button type="button" class="dot-btn" data-bit="1" onclick="toggleDot(this)">1</button>
+          <button type="button" class="dot-btn" data-bit="8" onclick="toggleDot(this)">4</button>
+          <button type="button" class="dot-btn" data-bit="2" onclick="toggleDot(this)">2</button>
+          <button type="button" class="dot-btn" data-bit="16" onclick="toggleDot(this)">5</button>
+          <button type="button" class="dot-btn" data-bit="4" onclick="toggleDot(this)">3</button>
+          <button type="button" class="dot-btn" data-bit="32" onclick="toggleDot(this)">6</button>
+        </div>
+
+        <div class="braille-out">
+          <div class="decoded-letter" id="decodedChar">Tap dots to decode</div>
+          <div class="decoded-word" id="decodedWord"></div>
+          <div class="mini-btns">
+            <button type="button" class="mini-btn primary" onclick="appendLetter()">+ Add Letter</button>
+            <button type="button" class="mini-btn" onclick="appendSpace()">Space</button>
+            <button type="button" class="mini-btn" onclick="clearDots()">Reset Dots</button>
+            <button type="button" class="mini-btn" onclick="clearWord()">Clear Word</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes-strip">
+        <div class="note-card">
+          <strong>Evolution &amp; Mechanics Quick Notes</strong>
+          • <strong>Galarian Farfetch'd → Sirfetch'd:</strong> Land 3 critical hits in a single battle (equip Leek / Focus Energy).<br>
+          • <strong>Poipole → Naganadel:</strong> Level up while knowing <em>Dragon Pulse</em>.<br>
+          • <strong>Delta iOS Shortcut URL:</strong> <code>delta://open?game=...</code>
+        </div>
+        <div class="note-card">
+          <strong>Apple Ecosystem &amp; Automation</strong>
+          • <strong>Workstations:</strong> Mac mini (dual displays), 2015 &amp; 2016 MacBook Pros, iPhone 17 Pro Max.<br>
+          • <strong>Workflows:</strong> Shortcuts URL deep links, voice dictation macros, and custom markdown formatting rules.
+        </div>
+      </div>
+    </section>
+
+    <!-- Family Garage & Fuel Quick Reference -->
+    <section class="panel">
+      <div class="panel-title t-emerald">
+        <span>🚗 Family Fleet &amp; Fuel Quick Reference</span>
+      </div>
+      <div class="fleet-grid">
+        <div class="car-card">
+          <div class="car-top">
+            <div class="car-name">2026 Toyota RAV4 Hybrid XLE</div>
+            <span class="fuel-badge">87 Regular</span>
+          </div>
+          <div style="font-size:0.8rem; color:var(--text-muted);">
+            2.5L Hybrid AWD • Check cold tire PSI monthly &amp; hybrid battery intake vent filter during cabin air filter service.
+          </div>
+        </div>
+
+        <div class="car-card">
+          <div class="car-top">
+            <div class="car-name">2024 Toyota Camry</div>
+            <span class="fuel-badge">87 Regular</span>
+          </div>
+          <div style="font-size:0.8rem; color:var(--text-muted);">
+            Louisiana registration active • 10k-mile synthetic oil / 5k-mile tire rotation interval.
+          </div>
+        </div>
+
+        <div class="car-card" style="border-color: rgba(251, 113, 133, 0.45);">
+          <div class="car-top">
+            <div class="car-name">Lexus TX 550h+ PHEV</div>
+            <span class="fuel-badge prem">91+ Premium Only</span>
+          </div>
+          <div style="font-size:0.8rem; color:var(--text-muted);">
+            3.5L V6 Plug-In Hybrid • <strong>Requires 91+ Octane Premium Unleaded</strong> at all fill-ups.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI System Prompt & Ruleset Scratchpad -->
+    <section class="panel">
+      <div class="panel-title t-cyan">
+        <span>🤖 Custom AI Prompt &amp; Ruleset Scratchpad</span>
+        <button type="button" class="mini-btn" onclick="copyScratchpad(this)">Copy Scratchpad</button>
+      </div>
+      <textarea id="aiScratchpad" class="scratchpad" oninput="saveScratchpad()" placeholder="Draft custom system prompts, markdown formatting rules, or Shortcuts scripts here (auto-saved locally)..."></textarea>
+    </section>
+  </div>
+
+<script>
+  const STORAGE_KEY = "rchetram_portal_unlocked";
+  const ACTIVITY_KEY = "rchetram_last_activity";
+  const SCRATCH_KEY = "rchetram_lab_scratchpad_v1";
+  const IDLE_LIMIT_MS = 30 * 60 * 1000;
+
+  ["click", "keydown", "touchstart", "scroll"].forEach(evt => {
+    window.addEventListener(evt, () => {
+      if (localStorage.getItem(STORAGE_KEY) === "true") {
+        localStorage.setItem(ACTIVITY_KEY, String(Date.now()));
+      }
+    }, { passive: true });
+  });
+
+  setInterval(() => {
+    const last = parseInt(localStorage.getItem(ACTIVITY_KEY) || "0", 10);
+    const remaining = Math.max(0, IDLE_LIMIT_MS - (Date.now() - last));
+    if (remaining === 0) {
+      lockNow();
+    } else {
+      const mins = Math.ceil(remaining / 60000);
+      document.getElementById("idleStatus").textContent = `Auto-lock: ${mins}m`;
+    }
+  }, 15000);
+
+  function lockNow() {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(ACTIVITY_KEY);
+    window.location.replace("/hub/");
+  }
+
+  // Standard 6-Dot Braille Bitmask (Dot1=1, Dot2=2, Dot3=4, Dot4=8, Dot5=16, Dot6=32)
+  const BRAILLE_MAP = {
+    1: "A", 3: "B", 9: "C", 25: "D", 17: "E", 11: "F", 27: "G", 19: "H", 10: "I", 26: "J",
+    5: "K", 7: "L", 13: "M", 29: "N", 21: "O", 15: "P", 31: "Q", 23: "R", 14: "S", 30: "T",
+    37: "U", 39: "V", 58: "W", 45: "X", 61: "Y", 53: "Z"
+  };
+
+  let currentMask = 0;
+  let currentChar = "";
+  let builtWord = "";
+
+  function toggleDot(btn) {
+    const bit = parseInt(btn.getAttribute("data-bit"), 10);
+    btn.classList.toggle("on");
+    currentMask ^= bit;
+    currentChar = BRAILLE_MAP[currentMask] || (currentMask === 0 ? "" : "?");
+    document.getElementById("decodedChar").textContent = currentChar
+      ? `Decoded: ${currentChar}`
+      : "Tap dots to decode";
+  }
+
+  function clearDots() {
+    currentMask = 0;
+    currentChar = "";
+    document.querySelectorAll(".dot-btn").forEach(b => b.classList.remove("on"));
+    document.getElementById("decodedChar").textContent = "Tap dots to decode";
+  }
+
+  function appendLetter() {
+    if (!currentChar || currentChar === "?") return;
+    builtWord += currentChar;
+    document.getElementById("decodedWord").textContent = builtWord;
+    clearDots();
+  }
+
+  function appendSpace() {
+    builtWord += " ";
+    document.getElementById("decodedWord").textContent = builtWord;
+  }
+
+  function clearWord() {
+    builtWord = "";
+    document.getElementById("decodedWord").textContent = "";
+    clearDots();
+  }
+
+  const pad = document.getElementById("aiScratchpad");
+  pad.value = localStorage.getItem(SCRATCH_KEY) || "";
+
+  function saveScratchpad() {
+    localStorage.setItem(SCRATCH_KEY, pad.value);
+  }
+
+  async function copyScratchpad(btn) {
+    try {
+      await navigator.clipboard.writeText(pad.value);
+    } catch (e) {
+      pad.select();
+      document.execCommand("copy");
+    }
+    const orig = btn.textContent;
+    btn.textContent = "✓ Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  }
+</script>
+</body>
+</html>
