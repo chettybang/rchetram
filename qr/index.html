@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <title>ChetMed QR Code Generator | rchetram.com</title>
+  <meta name="description" content="Self-hosted high-resolution PNG and SVG QR code generator for ChetMed clinical tools and rchetram.com.">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #26354d;
+      --card-border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --rose: #fb7185;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 18px 14px 54px;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .back-link {
+      text-decoration: none;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .badge-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+    .subtitle {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .section-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+    }
+
+    /* Quick Preset Pills */
+    .preset-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .preset-btn {
+      border: 1px solid var(--card-border);
+      background: #0f172a;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .preset-btn:hover {
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .preset-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0f172a;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .field-input, .field-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .field-input:focus, .field-select:focus {
+      border-color: var(--accent);
+    }
+
+    /* Style & Caption Controls */
+    .options-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 4px;
+    }
+    .theme-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .theme-btn {
+      border: 1px solid var(--card-border);
+      background: #0f172a;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .theme-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+    .checkbox-label input {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+    }
+
+    /* QR Preview Stage */
+    .preview-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px 14px;
+    }
+    .canvas-frame {
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--card-border);
+      max-width: 280px;
+      width: 100%;
+      line-height: 0;
+    }
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .encoded-url {
+      margin-top: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--accent);
+      word-break: break-all;
+    }
+
+    .download-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 16px;
+      width: 100%;
+    }
+    .dl-btn {
+      padding: 11px 18px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    .dl-btn:hover { opacity: 0.92; }
+    .dl-png {
+      background: var(--accent);
+      color: #0f172a;
+    }
+    .dl-svg {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+    }
+
+    .error-banner {
+      display: none;
+      background: rgba(251, 113, 133, 0.14);
+      border: 1px solid rgba(251, 113, 133, 0.4);
+      color: var(--rose);
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="/" class="back-link">← Back to ChetMed</a>
+      <span class="badge-pill">● Permanent Static QR</span>
+    </header>
+
+    <h1>📱 ChetMed QR Code Generator</h1>
+    <p class="subtitle">Generate permanent, high-resolution PNG badge cards or vector SVGs for <strong>rchetram.com</strong>, your portal hub, or any clinical tool.</p>
+
+    <div id="libError" class="error-banner">
+      QR library could not load offline yet. Connect to internet once and tap Force Refresh on ChetMed to cache it offline.
+    </div>
+
+    <div class="panel">
+      <span class="section-label">Quick Presets</span>
+      <div class="preset-pills" id="presetPills">
+        <button type="button" class="preset-btn active" data-url="https://rchetram.com" data-cap="rchetram.com" onclick="selectPreset(this)">ChetMed Home</button>
+        <button type="button" class="preset-btn" data-url="https://rchetram.com/hub" data-cap="rchetram.com/hub" onclick="selectPreset(this)">Portal Hub</button>
+        <button type="button" class="preset-btn" data-url="https://rchetram.com/antibiotics-guide/" data-cap="ChetMed • Antibiotics" onclick="selectPreset(this)">Antibiotic Guide</button>
+        <button type="button" class="preset-btn" data-url="https://rchetram.com/wrvu/" data-cap="ChetMed • Outpatient wRVU" onclick="selectPreset(this)">Outpatient wRVU</button>
+        <button type="button" class="preset-btn" data-url="https://rchetram.com/prices/" data-cap="ChetMed • Rx Prices" onclick="selectPreset(this)">Rx Prices</button>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="toolSelect" class="section-label">All ChetMed Pages &amp; Tools</label>
+          <select id="toolSelect" class="field-select" onchange="onSelectTool()">
+            <option value="https://rchetram.com|rchetram.com">ChetMed Clinical Suite (Home)</option>
+            <option value="https://rchetram.com/hub|rchetram.com/hub">Portal Hub (/hub)</option>
+            <optgroup label="Antibiotics">
+              <option value="https://rchetram.com/antibiotics-guide/|ChetMed • Antibiotic Guide">Antibiotic Guide</option>
+              <option value="https://rchetram.com/peds-antibiotics/|ChetMed • Pediatric Dosing">Pediatric Dosing</option>
+            </optgroup>
+            <optgroup label="Metabolic">
+              <option value="https://rchetram.com/obesity/|ChetMed • Obesity Rx">Obesity Pharmacotherapy</option>
+              <option value="https://rchetram.com/insulin/|ChetMed • Insulin Dosing">Insulin Dosing</option>
+              <option value="https://rchetram.com/fructosamine/|ChetMed • Fructosamine to A1c">Fructosamine to A1c</option>
+            </optgroup>
+            <optgroup label="Med Calc">
+              <option value="https://rchetram.com/dilutional-hgb/|ChetMed • Dilutional Hgb">Dilutional Hgb</option>
+              <option value="https://rchetram.com/phosphate/|ChetMed • Phosphorus">Phosphorus</option>
+              <option value="https://rchetram.com/mme/|ChetMed • MME Calculator">MME Calculator</option>
+              <option value="https://rchetram.com/preop/|ChetMed • Pre-Op Clearance">Pre-Op Clearance</option>
+            </optgroup>
+            <optgroup label="Drug Decision">
+              <option value="https://rchetram.com/steroids/|ChetMed • Steroid Taper">Steroid Taper</option>
+              <option value="https://rchetram.com/thyroid/|ChetMed • Levothyroxine">Levothyroxine</option>
+              <option value="https://rchetram.com/inhalers/|ChetMed • GINA Matrix">GINA Matrix</option>
+              <option value="https://rchetram.com/contraceptive/|ChetMed • Contraceptives">Contraceptives</option>
+              <option value="https://rchetram.com/antidepressants/|ChetMed • Antidepressants">Antidepressants Converter</option>
+              <option value="https://rchetram.com/stimulants/|ChetMed • ADHD Stimulants">ADHD Stimulants</option>
+              <option value="https://rchetram.com/vaccines/|ChetMed • Vaccines">Vaccines</option>
+            </optgroup>
+            <optgroup label="Finance">
+              <option value="https://rchetram.com/medicaid/|ChetMed • Medicaid PDL">Medicaid Preferred List</option>
+              <option value="https://rchetram.com/prices/|ChetMed • Rx Prices">Prescription Price</option>
+              <option value="https://rchetram.com/wrvu/|ChetMed • Outpatient wRVU">Outpatient wRVU</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div>
+          <label for="urlInput" class="section-label">Target URL (Editable)</label>
+          <input type="url" id="urlInput" class="field-input" value="https://rchetram.com" oninput="onCustomUrl()">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="captionInput" class="section-label">Badge Caption Text</label>
+          <input type="text" id="captionInput" class="field-input" value="rchetram.com" oninput="renderQR()">
+        </div>
+        <div>
+          <span class="section-label">Color Theme</span>
+          <div class="theme-group">
+            <button type="button" class="theme-btn active" id="themePrint" onclick="setTheme('print')">🖨️ Print (Black / White)</button>
+            <button type="button" class="theme-btn" id="themeDark" onclick="setTheme('dark')">🩺 ChetMed Dark Slate</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="options-row">
+        <label class="checkbox-label">
+          <input type="checkbox" id="showCaption" checked onchange="renderQR()">
+          Include caption banner underneath QR code
+        </label>
+      </div>
+    </div>
+
+    <!-- Live QR Code Preview & Downloads -->
+    <div class="panel preview-stage">
+      <div class="canvas-frame">
+        <canvas id="qrCanvas" width="1024" height="1140"></canvas>
+      </div>
+      <div class="encoded-url" id="encodedPreview">https://rchetram.com</div>
+
+      <div class="download-row">
+        <button type="button" class="dl-btn dl-png" onclick="downloadPNG()">⬇ Download PNG (1024px)</button>
+        <button type="button" class="dl-btn dl-svg" onclick="downloadSVG()">⬇ Download Vector SVG</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  let currentTheme = "print";
+  let lastQrObj = null;
+
+  function selectPreset(btn) {
+    document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+
+    const url = btn.getAttribute("data-url");
+    const cap = btn.getAttribute("data-cap");
+    document.getElementById("urlInput").value = url;
+    document.getElementById("captionInput").value = cap;
+
+    const sel = document.getElementById("toolSelect");
+    for (let i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].value.startsWith(url + "|")) {
+        sel.selectedIndex = i;
+        break;
+      }
+    }
+    renderQR();
+  }
+
+  function onSelectTool() {
+    const val = document.getElementById("toolSelect").value;
+    const [url, cap] = val.split("|");
+    document.getElementById("urlInput").value = url;
+    document.getElementById("captionInput").value = cap;
+
+    document.querySelectorAll(".preset-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-url") === url);
+    });
+    renderQR();
+  }
+
+  function onCustomUrl() {
+    document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+    const raw = document.getElementById("urlInput").value.trim();
+    document.getElementById("captionInput").value = raw.replace(/^https?:\/\//i, "").replace(/\/$/, "") || "rchetram.com";
+    renderQR();
+  }
+
+  function setTheme(theme) {
+    currentTheme = theme;
+    document.getElementById("themePrint").classList.toggle("active", theme === "print");
+    document.getElementById("themeDark").classList.toggle("active", theme === "dark");
+    renderQR();
+  }
+
+  function getPalette() {
+    if (currentTheme === "dark") {
+      return { bg: "#0f172a", fg: "#38bdf8", text: "#f8fafc" };
+    }
+    return { bg: "#ffffff", fg: "#0f172a", text: "#0f172a" };
+  }
+
+  function renderQR() {
+    if (typeof qrcode === "undefined") {
+      document.getElementById("libError").style.display = "block";
+      return;
+    }
+
+    const url = document.getElementById("urlInput").value.trim() || "https://rchetram.com";
+    const caption = document.getElementById("captionInput").value.trim();
+    const includeCaption = document.getElementById("showCaption").checked && caption.length > 0;
+    const palette = getPalette();
+
+    document.getElementById("encodedPreview").textContent = url;
+
+    const qr = qrcode(0, "M");
+    qr.addData(url);
+    qr.make();
+    lastQrObj = qr;
+
+    const count = qr.getModuleCount();
+    const quietModules = 4;
+    const totalModules = count + quietModules * 2;
+
+    const size = 1024;
+    const extraHeight = includeCaption ? 116 : 0;
+    const canvas = document.getElementById("qrCanvas");
+    canvas.width = size;
+    canvas.height = size + extraHeight;
+
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = palette.bg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const cellSize = size / totalModules;
+    ctx.fillStyle = palette.fg;
+
+    for (let r = 0; r < count; r++) {
+      for (let c = 0; c < count; c++) {
+        if (qr.isDark(r, c)) {
+          const x = Math.floor((c + quietModules) * cellSize);
+          const y = Math.floor((r + quietModules) * cellSize);
+          const w = Math.ceil(cellSize);
+          const h = Math.ceil(cellSize);
+          ctx.fillRect(x, y, w, h);
+        }
+      }
+    }
+
+    if (includeCaption) {
+      ctx.fillStyle = palette.text;
+      ctx.font = "800 44px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(caption, size / 2, size + 44);
+    }
+  }
+
+  function getSlug() {
+    const raw = document.getElementById("urlInput").value.trim().replace(/^https?:\/\//i, "").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
+    return raw || "rchetram-com";
+  }
+
+  function downloadPNG() {
+    const canvas = document.getElementById("qrCanvas");
+    const link = document.createElement("a");
+    link.download = `qr-${getSlug()}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  }
+
+  function downloadSVG() {
+    if (!lastQrObj) return;
+    const palette = getPalette();
+    const caption = document.getElementById("captionInput").value.trim();
+    const includeCaption = document.getElementById("showCaption").checked && caption.length > 0;
+
+    const count = lastQrObj.getModuleCount();
+    const quiet = 4;
+    const total = count + quiet * 2;
+    const scale = 16;
+    const width = total * scale;
+    const extraH = includeCaption ? 64 : 0;
+    const height = width + extraH;
+
+    let rects = "";
+    for (let r = 0; r < count; r++) {
+      for (let c = 0; c < count; c++) {
+        if (lastQrObj.isDark(r, c)) {
+          rects += `<rect x="${(c + quiet) * scale}" y="${(r + quiet) * scale}" width="${scale}" height="${scale}" fill="${palette.fg}"/>`;
+        }
+      }
+    }
+
+    const safeCap = caption.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const textEl = includeCaption
+      ? `<text x="${width / 2}" y="${width + 32}" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif" font-size="24" font-weight="800" fill="${palette.text}" text-anchor="middle">${safeCap}</text>`
+      : "";
+
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}"><rect width="${width}" height="${height}" fill="${palette.bg}"/>${rects}${textEl}</svg>`;
+
+    const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.download = `qr-${getSlug()}.svg`;
+    link.href = url;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  renderQR();
+</script>
+</body>
+</html>
