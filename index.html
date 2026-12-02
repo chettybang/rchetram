@@ -7,6 +7,10 @@
   <title>ChetMed Clinical Suite | Point-of-Care Tools</title>
   <meta name="description" content="Offline-ready Family Medicine point-of-care calculators, dosing guides, and clinical decision tools.">
   <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ChetMed">
   <style>
     :root {
       --bg: #0f172a;
@@ -282,8 +286,15 @@
       font-size: 0.76rem;
       color: var(--text-muted);
     }
-    .refresh-btn {
+    .footer-actions {
       margin-top: 8px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .footer-pill {
+      text-decoration: none;
       background: var(--card);
       border: 1px solid var(--card-border);
       color: var(--accent);
@@ -297,11 +308,10 @@
 </head>
 <body>
   <div class="container">
-  <header>
-  <a href="/hub/" class="portal-link">rchetram.com/hub →</a>
-  <span class="status-pill">● Offline Ready</span>
-</header>
-
+    <header>
+      <a href="/hub/" class="portal-link">rchetram.com/hub →</a>
+      <span class="status-pill">● Offline Ready</span>
+    </header>
 
     <div class="hero">
       <h1>ChetMed Clinical Suite</h1>
@@ -340,7 +350,10 @@
 
     <footer>
       <div>ChetMed • Ryan A. Chetram, MD</div>
-      <button type="button" class="refresh-btn" onclick="forceClearCache()">↻ Force Refresh Offline Cache</button>
+      <div class="footer-actions">
+        <a href="/qr/" class="footer-pill">📱 QR Code Generator</a>
+        <button type="button" class="footer-pill" onclick="forceClearCache()">↻ Force Refresh Offline Cache</button>
+      </div>
     </footer>
   </div>
 
@@ -466,7 +479,7 @@ const CATEGORIES = [
         desc: 'Stepwise asthma tracks, SMART therapy & inhaler formulary guide',
         href: '/inhalers/',
         icon: '🫁',
-        keywords: 'gina matrix asthma inhalers smart symbicortics budesonide formoterol'
+        keywords: 'gina matrix asthma inhalers smart symbicort budesonide formoterol'
       },
       {
         title: 'Contraceptives',
@@ -520,13 +533,13 @@ const CATEGORIES = [
         icon: '💵',
         keywords: 'prescription price cash pay cost plus drugs goodrx affordable'
       },
-{
-  title: 'Outpatient wRVU',
-  desc: 'E/M 99202–99215, preventive visits & G2211 wRVU productivity tracker',
-  href: '/wrvu/',
-  icon: '📈',
-  keywords: 'outpatient wrvu rvu 99213 99214 99215 g2211 billing productivity'
-}
+      {
+        title: 'Outpatient wRVU',
+        desc: 'E/M 99202–99215, preventive visits & G2211 wRVU productivity tracker',
+        href: '/wrvu/',
+        icon: '📈',
+        keywords: 'outpatient wrvu rvu 99213 99214 99215 g2211 billing productivity'
+      }
     ]
   }
 ];
@@ -628,7 +641,11 @@ async function forceClearCache() {
       await caches.delete(key);
     }
   }
-  window.location.reload(true);
+  window.location.reload();
+}
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js');
 }
 
 renderDashboard();
