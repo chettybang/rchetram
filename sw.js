@@ -1,9 +1,10 @@
-const CACHE_NAME = 'rchetram-clinical-v25';
+const CACHE_NAME = 'rchetram-clinical-v26';
 
 const ASSETS_TO_CACHE = [
-  '/',
+'/',
   '/index.html',
   '/manifest.json',
+  '/chetmed.mobileconfig',
   '/chetmed/',
   '/chetmed/index.html',
   '/hub/',
