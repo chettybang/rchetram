@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>FullScreen</key>
+      <true/>
+      <key>IsRemovable</key>
+      <true/>
+      <key>Label</key>
+      <string>ChetMed</string>
+      <key>PayloadDescription</key>
+      <string>Installs ChetMed Clinical Suite as a full-screen standalone app on your Home Screen.</string>
+      <key>PayloadDisplayName</key>
+      <string>ChetMed App Clip</string>
+      <key>PayloadIdentifier</key>
+      <string>com.rchetram.chetmed.webclip</string>
+      <key>PayloadType</key>
+      <string>com.apple.webClip.managed</string>
+      <key>PayloadUUID</key>
+      <string>8A4F2C1E-9B3D-4E7A-8C12-5D6E7F8A9B01</string>
+      <key>PayloadVersion</key>
+      <integer>1</integer>
+      <key>Precomposed</key>
+      <true/>
+      <key>URL</key>
+      <string>https://rchetram.com</string>
+    </dict>
+  </array>
+  <key>PayloadDescription</key>
+  <string>Installs ChetMed Clinical Suite (rchetram.com) as a standalone full-screen app on your iPhone or iPad Home Screen.</string>
+  <key>PayloadDisplayName</key>
+  <string>ChetMed Clinical Suite</string>
+  <key>PayloadIdentifier</key>
+  <string>com.rchetram.chetmed.profile</string>
+  <key>PayloadOrganization</key>
+  <string>Ryan A. Chetram, MD</string>
+  <key>PayloadRemovalDisallowed</key>
+  <false/>
+  <key>PayloadType</key>
+  <string>Configuration</string>
+  <key>PayloadUUID</key>
+  <string>3F7E1D9C-4B2A-48E6-9F10-2C3D4E5F6A7B</string>
+  <key>PayloadVersion</key>
+  <integer>1</integer>
+</dict>
+</plist>
