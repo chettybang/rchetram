@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0f172a">
   <title>ChetMed QR Code Generator | rchetram.com</title>
+  <meta name="description" content="Self-hosted high-resolution PNG and SVG QR code generator for ChetMed clinical tools and rchetram.com.">
   <style>
     :root {
       --bg: #0f172a;
@@ -16,6 +17,8 @@
       --accent-soft: rgba(56, 189, 248, 0.14);
       --emerald: #34d399;
       --emerald-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -83,6 +86,7 @@
       border-radius: 999px;
       cursor: pointer;
     }
+    .preset-btn:hover { border-color: var(--accent); color: #ffffff; }
     .preset-btn.active { background: var(--accent); border-color: var(--accent); color: #0f172a; }
 
     .grid-2 {
@@ -128,6 +132,17 @@
       padding-top: 4px;
     }
     .checkbox-label input { accent-color: var(--accent); width: 16px; height: 16px; }
+
+    .url-warn {
+      display: none;
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+      font-size: 0.78rem;
+    }
 
     .preview-stage {
       display: flex;
@@ -182,25 +197,23 @@
     </header>
 
     <h1>📱 ChetMed QR Code Generator</h1>
-    <p class="subtitle">Generate permanent, high-resolution PNG badge cards or vector SVGs for <strong>rchetram.com</strong>, your portal hub, or any clinical tool.</p>
+    <p class="subtitle">Generate permanent, high-resolution PNG badge cards or vector SVGs for <strong>rchetram.com</strong> or any clinical tool.</p>
 
     <div class="panel">
       <span class="section-label">Quick Presets</span>
       <div class="preset-pills" id="presetPills">
         <button type="button" class="preset-btn active" data-url="https://rchetram.com" data-cap="rchetram.com">ChetMed Home</button>
-        <button type="button" class="preset-btn" data-url="https://rchetram.com/hub" data-cap="rchetram.com/hub">Portal Hub</button>
         <button type="button" class="preset-btn" data-url="https://rchetram.com/phosphate/" data-cap="ChetMed • Phosphorus">Phosphorus</button>
-        <button type="button" class="preset-btn" data-url="https://rchetram.com/antibiotics-guide/" data-cap="ChetMed • Antibiotics">Antibiotic Guide</button>
+        <button type="button" class="preset-btn" data-url="https://rchetram.com/antibiotics-guide/" data-cap="ChetMed • Antibiotic Guide">Antibiotic Guide</button>
         <button type="button" class="preset-btn" data-url="https://rchetram.com/wrvu/" data-cap="ChetMed • Outpatient wRVU">Outpatient wRVU</button>
         <button type="button" class="preset-btn" data-url="https://rchetram.com/prices/" data-cap="ChetMed • Rx Prices">Rx Prices</button>
       </div>
 
       <div class="grid-2">
         <div>
-          <label for="toolSelect" class="section-label">All ChetMed Pages &amp; Tools</label>
+          <label for="toolSelect" class="section-label">All ChetMed Tools</label>
           <select id="toolSelect" class="field-select">
             <option value="https://rchetram.com|rchetram.com">ChetMed Clinical Suite (Home)</option>
-            <option value="https://rchetram.com/hub|rchetram.com/hub">Portal Hub (/hub)</option>
             <optgroup label="Antibiotics">
               <option value="https://rchetram.com/antibiotics-guide/|ChetMed • Antibiotic Guide">Antibiotic Guide</option>
               <option value="https://rchetram.com/peds-antibiotics/|ChetMed • Pediatric Dosing">Pediatric Dosing</option>
@@ -257,6 +270,10 @@
         <input type="checkbox" id="showCaption" checked>
         Include caption banner underneath QR code
       </label>
+
+      <div id="urlWarn" class="url-warn">
+        Note: URLs longer than 213 characters are truncated to fit Version 10 QR encoding.
+      </div>
     </div>
 
     <div class="panel preview-stage">
@@ -319,6 +336,7 @@ const QR = (() => {
 
   function make(text) {
     const bytes = new TextEncoder().encode(text);
+    const truncated = bytes.length > 213;
     const spec = SPECS.slice(1).find(s => bytes.length <= s[1]) || SPECS[10];
     const [ver, maxB, groups, align] = spec;
     const payload = bytes.slice(0, maxB);
@@ -465,7 +483,7 @@ const QR = (() => {
       if (score < bestScore) { bestScore = score; bestGrid = cand; }
     });
 
-    return { size, grid: bestGrid };
+    return { size, grid: bestGrid, truncated };
   }
 
   return { make };
@@ -478,6 +496,7 @@ const urlInput = document.getElementById("urlInput");
 const captionInput = document.getElementById("captionInput");
 const toolSelect = document.getElementById("toolSelect");
 const showCaption = document.getElementById("showCaption");
+const urlWarn = document.getElementById("urlWarn");
 
 function getPalette() {
   return currentTheme === "dark"
@@ -493,6 +512,7 @@ function renderQR() {
 
   document.getElementById("encodedPreview").textContent = url;
   lastQr = QR.make(url);
+  urlWarn.style.display = lastQr.truncated ? "block" : "none";
 
   const quiet = 4;
   const total = lastQr.size + quiet * 2;
@@ -611,10 +631,12 @@ document.getElementById("btnSvg").addEventListener("click", () => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}"><rect width="${width}" height="${height}" fill="${pal.bg}"/>${rects}${capEl}</svg>`;
 
   const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+  const objUrl = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.download = `qr-${getSlug()}.svg`;
-  a.href = URL.createObjectURL(blob);
+  a.href = objUrl;
   a.click();
+  setTimeout(() => URL.revokeObjectURL(objUrl), 1000);
 });
 
 renderQR();
