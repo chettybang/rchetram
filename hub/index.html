@@ -1,3 +1,4 @@
+/* PASSWORD LINE 407; shumlaislife */
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -216,7 +217,32 @@
       font-weight: 600;
       color: var(--rose);
     }
-
+.hint-toggle {
+      margin-top: 10px;
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .hint-box {
+      display: none;
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+    .hint-box.visible {
+      display: block;
+    }
     /* Protected Personal Cards Grid (2 Columns) */
     .personal-section {
       display: none;
@@ -351,6 +377,8 @@
         <button type="button" class="unlock-btn" onclick="attemptUnlock()">Unlock Hub</button>
       </div>
       <div id="errorMsg" class="error-msg">Incorrect passcode. Please try again.</div>
+      <button type="button" id="hintToggleBtn" class="hint-toggle" onclick="toggleHint()">💡 Show password hint</button>
+      <div id="hintBox" class="hint-box"></div>
     </div>
 
     <!-- Unlocked Personal Portal Grid -->
@@ -403,7 +431,11 @@
   // =========================================================================
   // CHANGE YOUR HUB PASSWORD ON THE LINE BELOW:
   // =========================================================================
-  const PORTAL_PASSCODE = "RyAlexanderCh1!";
+  const PORTAL_PASSCODE = "shumlaislife";
+  JavaScript
+
+const PASSCODE_HINT = "The OG password from Dean";
+let failedAttempts = 0;
   const STORAGE_KEY = "rchetram_portal_unlocked";
 
   function applyLockState() {
@@ -425,21 +457,39 @@
     }
   }
 
-  function attemptUnlock() {
-    const input = document.getElementById("passcodeInput");
-    const errorMsg = document.getElementById("errorMsg");
+function toggleHint(forceShow) {
+  const box = document.getElementById("hintBox");
+  const btn = document.getElementById("hintToggleBtn");
+  box.textContent = `Hint: ${PASSCODE_HINT}`;
 
-    if (input.value === PORTAL_PASSCODE) {
-      localStorage.setItem(STORAGE_KEY, "true");
-      input.value = "";
-      errorMsg.style.display = "none";
-      applyLockState();
-    } else {
-      errorMsg.style.display = "block";
-      input.focus();
-      input.select();
-    }
+  const show = typeof forceShow === "boolean"
+    ? forceShow
+    : !box.classList.contains("visible");
+
+  box.classList.toggle("visible", show);
+  btn.textContent = show ? "🙈 Hide password hint" : "💡 Show password hint";
+}
+
+function attemptUnlock() {
+  const input = document.getElementById("passcodeInput");
+  const errorMsg = document.getElementById("errorMsg");
+
+  if (input.value === PORTAL_PASSCODE) {
+    localStorage.setItem(STORAGE_KEY, "true");
+    localStorage.setItem(ACTIVITY_KEY, String(Date.now()));
+    input.value = "";
+    errorMsg.style.display = "none";
+    failedAttempts = 0;
+    toggleHint(false);
+    applyLockState();
+  } else {
+    failedAttempts++;
+    errorMsg.style.display = "block";
+    if (failedAttempts >= 2) toggleHint(true);
+    input.focus();
+    input.select();
   }
+}
 
   function lockHub() {
     localStorage.removeItem(STORAGE_KEY);
