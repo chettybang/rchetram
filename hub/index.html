@@ -1,4 +1,3 @@
-/* PASSWORD LINE 407; shumlaislife */
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,6 +6,7 @@
   <meta name="theme-color" content="#0f172a">
   <title>Portal Hub | Ryan A. Chetram, MD</title>
   <meta name="description" content="Central navigation hub for ChetMed clinical tools and protected portals.">
+  <meta name="robots" content="noindex, nofollow">
   <style>
     :root {
       --bg: #0f172a;
@@ -33,7 +33,6 @@
       max-width: 100%;
       overflow-x: hidden;
     }
-    <meta name="robots" content="noindex, nofollow">
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
@@ -218,7 +217,7 @@
       font-weight: 600;
       color: var(--rose);
     }
-.hint-toggle {
+    .hint-toggle {
       margin-top: 10px;
       background: transparent;
       border: none;
@@ -244,6 +243,7 @@
     .hint-box.visible {
       display: block;
     }
+
     /* Protected Personal Cards Grid (2 Columns) */
     .personal-section {
       display: none;
@@ -300,7 +300,6 @@
     .tag-cv { background: var(--emerald-soft); color: var(--emerald); }
     .tag-analog { background: var(--amber-soft); color: var(--amber); }
     .tag-lab { background: var(--purple-soft); color: var(--purple); }
-    .tag-reveal { background: var(--rose-soft); color: var(--rose); }
 
     .card-title {
       font-size: 0.98rem;
@@ -371,7 +370,6 @@
             class="pass-input"
             placeholder="Enter portal passcode..."
             autocomplete="current-password"
-            onkeydown="if(event.key === 'Enter') attemptUnlock()"
           >
           <button type="button" class="toggle-vis" onclick="togglePassVisibility()" aria-label="Show or hide passcode">👁️</button>
         </div>
@@ -422,6 +420,8 @@
           </div>
           <div class="card-desc">Experimental prototypes, automation scripts &amp; works in progress</div>
         </a>
+      </div>
+    </div>
 
     <footer>
       <div>rchetram.com/hub • Lake Charles, LA</div>
@@ -429,27 +429,44 @@
   </div>
 
 <script>
-  // =========================================================================
-  // CHANGE YOUR HUB PASSWORD ON THE LINE BELOW:
-  // =========================================================================
   const PORTAL_PASSCODE = "shumlaislife";
-  JavaScript
-
-const PASSCODE_HINT = "The OG password from Dean";
-let failedAttempts = 0;
+  const PASSCODE_HINT = "The OG password from Dean";
   const STORAGE_KEY = "rchetram_portal_unlocked";
+  const ACTIVITY_KEY = "rchetram_last_activity";
+  const IDLE_LIMIT_MS = 30 * 60 * 1000;
+  let failedAttempts = 0;
+
+  function checkAutoLock() {
+    if (localStorage.getItem(STORAGE_KEY) !== "true") return false;
+    const lastActive = parseInt(localStorage.getItem(ACTIVITY_KEY) || "0", 10);
+    if (!lastActive || (Date.now() - lastActive > IDLE_LIMIT_MS)) {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(ACTIVITY_KEY);
+      return false;
+    }
+    return true;
+  }
+
+  function touchActivity() {
+    if (localStorage.getItem(STORAGE_KEY) === "true") {
+      localStorage.setItem(ACTIVITY_KEY, String(Date.now()));
+    }
+  }
 
   function applyLockState() {
-    const isUnlocked = localStorage.getItem(STORAGE_KEY) === "true";
+    const isUnlocked = checkAutoLock();
     const lockPanel = document.getElementById("lockPanel");
     const personalSection = document.getElementById("personalSection");
     const badge = document.getElementById("lockBadge");
 
     if (isUnlocked) {
+      touchActivity();
       lockPanel.style.display = "none";
       personalSection.classList.add("active");
       badge.classList.add("unlocked");
-      badge.textContent = "🔓 Personal Hub Unlocked";
+      const last = parseInt(localStorage.getItem(ACTIVITY_KEY) || String(Date.now()), 10);
+      const minsLeft = Math.max(1, Math.ceil((IDLE_LIMIT_MS - (Date.now() - last)) / 60000));
+      badge.textContent = `🔓 Unlocked (${minsLeft}m idle lock)`;
     } else {
       lockPanel.style.display = "block";
       personalSection.classList.remove("active");
@@ -458,42 +475,43 @@ let failedAttempts = 0;
     }
   }
 
-function toggleHint(forceShow) {
-  const box = document.getElementById("hintBox");
-  const btn = document.getElementById("hintToggleBtn");
-  box.textContent = `Hint: ${PASSCODE_HINT}`;
+  function toggleHint(forceShow) {
+    const box = document.getElementById("hintBox");
+    const btn = document.getElementById("hintToggleBtn");
+    box.textContent = `Hint: ${PASSCODE_HINT}`;
 
-  const show = typeof forceShow === "boolean"
-    ? forceShow
-    : !box.classList.contains("visible");
+    const show = typeof forceShow === "boolean"
+      ? forceShow
+      : !box.classList.contains("visible");
 
-  box.classList.toggle("visible", show);
-  btn.textContent = show ? "🙈 Hide password hint" : "💡 Show password hint";
-}
-
-function attemptUnlock() {
-  const input = document.getElementById("passcodeInput");
-  const errorMsg = document.getElementById("errorMsg");
-
-  if (input.value === PORTAL_PASSCODE) {
-    localStorage.setItem(STORAGE_KEY, "true");
-    localStorage.setItem(ACTIVITY_KEY, String(Date.now()));
-    input.value = "";
-    errorMsg.style.display = "none";
-    failedAttempts = 0;
-    toggleHint(false);
-    applyLockState();
-  } else {
-    failedAttempts++;
-    errorMsg.style.display = "block";
-    if (failedAttempts >= 2) toggleHint(true);
-    input.focus();
-    input.select();
+    box.classList.toggle("visible", show);
+    btn.textContent = show ? "🙈 Hide password hint" : "💡 Show password hint";
   }
-}
+
+  function attemptUnlock() {
+    const input = document.getElementById("passcodeInput");
+    const errorMsg = document.getElementById("errorMsg");
+
+    if (input.value === PORTAL_PASSCODE) {
+      localStorage.setItem(STORAGE_KEY, "true");
+      localStorage.setItem(ACTIVITY_KEY, String(Date.now()));
+      input.value = "";
+      errorMsg.style.display = "none";
+      failedAttempts = 0;
+      toggleHint(false);
+      applyLockState();
+    } else {
+      failedAttempts++;
+      errorMsg.style.display = "block";
+      if (failedAttempts >= 2) toggleHint(true);
+      input.focus();
+      input.select();
+    }
+  }
 
   function lockHub() {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(ACTIVITY_KEY);
     applyLockState();
   }
 
@@ -502,6 +520,15 @@ function attemptUnlock() {
     input.type = input.type === "password" ? "text" : "password";
   }
 
+  document.getElementById("passcodeInput").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") attemptUnlock();
+  });
+
+  ["click", "keydown", "touchstart", "scroll"].forEach((evt) => {
+    window.addEventListener(evt, touchActivity, { passive: true });
+  });
+
+  setInterval(applyLockState, 15000);
   applyLockState();
 </script>
 </body>
