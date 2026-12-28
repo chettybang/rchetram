@@ -62,6 +62,8 @@ const ASSETS_TO_CACHE = [
   '/wrvu/index.html'
     '/qr/',
   '/qr/index.html'
+'/coding/',
+  '/coding/index.html',
 ];
 
 self.addEventListener('install', event => {
