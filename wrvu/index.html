@@ -1,1310 +1,1542 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0f172a">
-<title>Outpatient wRVU Calculator — ChetMed</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --bg: #0f172a;
-    --card: #1e293b;
-    --card-hover: #26354d;
-    --border: #334155;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --accent: #38bdf8;
-    --emerald: #10b981;
-    --amber: #f59e0b;
-    --rose: #f43f5e;
-  }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#070b14">
+  <title>Outpatient wRVU Tracker | ChetMed</title>
+  <meta name="description" content="Offline-ready outpatient wRVU calendar tracker, annual goal monitor, and productivity trends.">
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #151e2e;
+      --card-elevated: #1c273b;
+      --card-border: #26334a;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --indigo: #818cf8;
+      --indigo-bg: rgba(99, 102, 241, 0.16);
+      --indigo-border: rgba(129, 140, 248, 0.35);
+      --teal: #2dd4bf;
+      --emerald: #34d399;
+      --emerald-bg: rgba(45, 212, 191, 0.14);
+      --accent: #38bdf8;
+      --rose: #fb7185;
+      --rose-bg: rgba(251, 113, 133, 0.14);
+      --radius: 16px;
+    }
 
-  * {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-  }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      min-height: 100vh;
+      padding: 16px 14px calc(36px + env(safe-area-inset-bottom));
+    }
 
-  body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background-color: var(--bg);
-    color: var(--text);
-    margin: 0;
-    padding: 0;
-    min-height: 100vh;
-  }
+    button, input, textarea { font-family: inherit; }
+    button { touch-action: manipulation; }
 
-  .card {
-    background-color: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-  }
+    .container {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+    }
 
-  .subcard {
-    background-color: rgba(15, 23, 42, 0.55);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-  }
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .back-link {
+      text-decoration: none;
+      color: var(--accent);
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .header-btn {
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .header-btn.primary {
+      background: var(--indigo-bg);
+      border-color: var(--indigo-border);
+      color: var(--indigo);
+    }
+    .header-btn:active { transform: scale(0.97); }
 
-  .btn-pill {
-    border-radius: 10px;
-    transition: all 0.15s ease;
-    cursor: pointer;
-  }
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
 
-  .btn-pill:active {
-    transform: scale(0.97);
-  }
+    /* Annual Goal Card */
+    .goal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .goal-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+    .goal-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      max-width: 240px;
+    }
+    .goal-target-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: none;
+      color: var(--indigo);
+      font-size: 1.45rem;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .goal-target-btn:hover { background: var(--indigo-bg); }
+    .goal-edit-icon {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+    .goal-edit-row {
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+    .goal-edit-row.open { display: flex; }
+    .goal-input {
+      width: 96px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--indigo);
+      background: var(--bg);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: right;
+      outline: none;
+    }
+    .goal-save-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: none;
+      background: var(--indigo);
+      color: #070b14;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
 
-  /* Custom Number Input Styling */
-  input[type="number"]::-webkit-inner-spin-button,
-  input[type="number"]::-webkit-outer-spin-button {
-    opacity: 0.7;
-  }
+    .goal-progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .progress-pill {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--indigo);
+      background: var(--indigo-bg);
+      border: 1px solid var(--indigo-border);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .progress-text {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--indigo);
+      font-variant-numeric: tabular-nums;
+    }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #273248;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--indigo), var(--teal));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
 
-  /* Smooth Tab Transitions */
-  .tab-panel {
-    display: none;
-    animation: fadeIn 0.2s ease-out;
-  }
-  .tab-panel.active {
-    display: block;
-  }
+    /* Trends Card */
+    .trends-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .trends-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .seg-toggle {
+      display: inline-flex;
+      background: #222d42;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--card);
+      color: var(--teal);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
 
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(4px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+    .chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+    }
+    .chart-svg {
+      display: block;
+      width: 100%;
+      min-width: 320px;
+      height: auto;
+    }
+    .chart-caption {
+      margin-top: 6px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      text-align: right;
+      min-height: 18px;
+      font-variant-numeric: tabular-nums;
+    }
 
-  /* Custom Scrollbar */
-  ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-  ::-webkit-scrollbar-track {
-    background: #0f172a;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: #334155;
-    border-radius: 9999px;
-  }
-</style>
+    /* KPI Stack (vertical on mobile matching screenshot, 3-col on wide screens) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+    }
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .kpi-num {
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+    .kpi-num.indigo { color: var(--indigo); }
+    .kpi-num.teal { color: var(--emerald); }
+    .kpi-unit {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .kpi-sub {
+      font-size: 0.74rem;
+      color: var(--text-dim);
+      margin-top: 4px;
+    }
+
+    /* Month Navigator */
+    .month-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+    .nav-arrow {
+      width: 38px;
+      height: 38px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-arrow:hover { background: var(--card-elevated); }
+    .month-heading {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #ffffff;
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+    .month-heading:hover { background: var(--card-elevated); }
+
+    /* Calendar Grid */
+    .calendar-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.26);
+    }
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      background: #1a2335;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .cal-weekdays div {
+      text-align: center;
+      padding: 10px 2px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--card-border);
+    }
+    .day-cell {
+      background: #0d1322;
+      min-height: 76px;
+      padding: 6px 5px;
+      border: none;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      transition: background 0.15s ease;
+    }
+    @media (min-width: 640px) {
+      .day-cell { min-height: 88px; padding: 8px; }
+    }
+    .day-cell:hover { background: #17223a; }
+    .day-cell.empty {
+      background: #090e1a;
+      cursor: default;
+    }
+    .day-cell.today .day-num {
+      background: var(--indigo);
+      color: #070b14;
+      border-radius: 6px;
+      padding: 1px 5px;
+      font-weight: 800;
+    }
+    .day-cell.has-data-low { background: rgba(45, 212, 191, 0.08); }
+    .day-cell.has-data-mid { background: rgba(45, 212, 191, 0.15); }
+    .day-cell.has-data-high { background: rgba(129, 140, 248, 0.22); }
+
+    .day-num {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      display: inline-block;
+      line-height: 1.25;
+      align-self: flex-start;
+    }
+    .day-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      width: 100%;
+    }
+    .day-rvu {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--teal);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .day-enc {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      line-height: 1.1;
+    }
+
+    .hint-footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      margin-top: 14px;
+    }
+
+    /* Modals / Bottom Sheets */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .overlay.open { display: flex; }
+    @media (min-width: 640px) {
+      .overlay { align-items: center; padding: 20px; }
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 20px 20px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.45);
+    }
+    @media (min-width: 640px) {
+      .sheet { border-radius: 18px; }
+    }
+
+    .sheet-head {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .sheet-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .sheet-summary {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--teal);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .sheet-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 18px 0;
+    }
+    .sheet-tab {
+      flex: 1;
+      border: 1px solid var(--card-border);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .sheet-tab.active {
+      background: var(--indigo-bg);
+      border-color: var(--indigo-border);
+      color: var(--indigo);
+    }
+
+    .sheet-body {
+      padding: 14px 18px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      flex: 1;
+    }
+
+    .code-group-lbl {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      margin: 10px 0 6px;
+    }
+    .code-group-lbl:first-child { margin-top: 0; }
+    .code-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .code-row.active {
+      border-color: var(--teal);
+      background: rgba(45, 212, 191, 0.06);
+    }
+    .code-meta { min-width: 0; }
+    .code-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .cpt-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .rvu-chip {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--teal);
+      background: var(--emerald-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .code-desc {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .step-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .step-btn.plus {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #070b14;
+    }
+    .step-count {
+      min-width: 22px;
+      text-align: center;
+      font-size: 0.94rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .field-block { margin-bottom: 12px; }
+    .field-lbl {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .text-input, .note-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: var(--bg);
+      color: #ffffff;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .text-input:focus, .note-input:focus { border-color: var(--indigo); }
+    .note-input { min-height: 76px; resize: vertical; }
+
+    .sheet-foot {
+      padding: 12px 18px calc(14px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .danger-btn {
+      border: 1px solid rgba(251, 113, 133, 0.4);
+      background: var(--rose-bg);
+      color: var(--rose);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .done-btn {
+      border: none;
+      background: var(--teal);
+      color: #070b14;
+      font-size: 0.86rem;
+      font-weight: 800;
+      padding: 9px 22px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    /* Settings & Backup Controls */
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .util-btn {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: var(--bg);
+      color: #e2e8f0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .util-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .rvu-weight-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .weight-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+      border-radius: 9px;
+      padding: 6px 8px;
+    }
+    .weight-item span {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .weight-item input {
+      width: 64px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--teal);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-align: right;
+    }
+    .hidden { display: none !important; }
+  </style>
 </head>
-<body class="pb-16">
-
-  <!-- Toast Notification Banner (No alert() or confirm()) -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-800 border border-sky-400/60 text-slate-50 text-sm font-semibold shadow-2xl opacity-0 pointer-events-none transition-opacity duration-200 flex items-center gap-2">
-    <span id="toast-icon">✅</span>
-    <span id="toast-msg">Copied to clipboard</span>
-  </div>
-
-  <!-- Inline Reset Confirmation Modal -->
-  <div id="reset-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="card p-5 max-w-sm w-full shadow-2xl border-slate-600">
-      <h3 class="text-lg font-bold text-white mb-1.5">Reset Session Tally?</h3>
-      <p class="text-sm text-slate-400 mb-4 leading-relaxed">
-        This will clear all logged visits and reset your Quick Tally counters to zero. Your custom CPT table and conversion factor will be kept.
-      </p>
-      <div class="flex gap-2.5 justify-end">
-        <button onclick="closeResetModal()" class="btn-pill px-4 py-2 text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600">
-          Cancel
-        </button>
-        <button onclick="confirmResetSession()" class="btn-pill px-4 py-2 text-sm font-bold bg-rose-600 hover:bg-rose-500 text-white">
-          Reset Session
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Main Container -->
-  <div class="max-w-3xl mx-auto px-3 sm:px-5 pt-4 sm:pt-6">
-
-    <!-- 1. HEADER -->
-    <header class="card p-4 sm:p-5 mb-3">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <div class="flex items-center gap-2">
-            <a href="/chetmed/" class="text-xs font-bold uppercase tracking-wider text-sky-400 hover:underline">← ChetMed</a>
-            <span class="text-slate-600">•</span>
-            <span class="text-xs font-semibold text-slate-400">CMS MPFS Reference</span>
-          </div>
-          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-50 tracking-tight mt-0.5">
-            Outpatient wRVU Calculator
-          </h1>
-          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
-            E/M Office Visits, Preventive Exams, Add-Ons &amp; Session Tally
-          </p>
-        </div>
-
-        <!-- Conversion Factor + Utility Actions -->
-        <div class="flex flex-wrap items-center gap-2 sm:justify-end">
-          <div class="flex items-center bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-1.5">
-            <label for="cf-input" class="text-xs font-semibold text-slate-400 mr-1.5 whitespace-nowrap">$/wRVU</label>
-            <span class="text-emerald-400 font-bold text-sm mr-0.5">$</span>
-            <input id="cf-input" type="number" step="0.01" min="0" value="45.00"
-              onchange="updateConversionFactor(this.value)"
-              class="w-16 bg-transparent text-slate-50 font-bold text-sm focus:outline-none">
-          </div>
-
-          <button onclick="copySummary()" class="btn-pill px-3 py-2 text-xs font-bold bg-sky-500/15 hover:bg-sky-500/25 text-sky-400 border border-sky-400/40 flex items-center gap-1.5">
-            <span>📋</span>
-            <span>Copy Summary</span>
-          </button>
-
-          <button onclick="openResetModal()" class="btn-pill px-3 py-2 text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-400/40">
-            Reset All
-          </button>
-        </div>
+<body>
+  <div class="container">
+    <header>
+      <a href="/" class="back-link">← Back to ChetMed</a>
+      <div class="header-actions">
+        <button type="button" class="header-btn primary" id="logTodayBtn">+ Log Today</button>
+        <button type="button" class="header-btn" id="settingsBtn" aria-label="Settings and backup">⚙</button>
       </div>
     </header>
 
-    <!-- 2. LIVE STICKY SUMMARY BAR -->
-    <div class="sticky top-2 z-30 card p-3 sm:p-3.5 mb-4 shadow-xl backdrop-blur-md bg-slate-800/95 border-slate-600/80">
-      <div class="grid grid-cols-4 gap-2 text-center">
-        <div class="subcard py-2 px-1.5">
-          <div class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400">Visits</div>
-          <div id="stat-visits" class="text-lg sm:text-xl font-extrabold text-slate-50 mt-0.5">0</div>
+    <!-- 1. Annual wRVU Goal Card -->
+    <section class="card">
+      <div class="goal-top">
+        <div>
+          <div class="goal-title" id="goalTitle">Annual wRVU Goal (2026)</div>
+          <div class="goal-sub">Track your progress towards your yearly compensation target.</div>
         </div>
-        <div class="subcard py-2 px-1.5">
-          <div class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400">Total wRVUs</div>
-          <div id="stat-wrvu" class="text-lg sm:text-xl font-extrabold text-sky-400 mt-0.5">0.00</div>
+        <div>
+          <button type="button" class="goal-target-btn" id="goalDisplayBtn" title="Edit annual goal">
+            <span id="goalTargetText">5,000</span>
+            <span class="goal-edit-icon">✎</span>
+          </button>
+          <div class="goal-edit-row" id="goalEditRow">
+            <input type="number" class="goal-input" id="goalInput" min="1" step="50">
+            <button type="button" class="goal-save-btn" id="goalSaveBtn">Save</button>
+          </div>
         </div>
-        <div class="subcard py-2 px-1.5">
-          <div class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400">Est. Comp</div>
-          <div id="stat-comp" class="text-lg sm:text-xl font-extrabold text-emerald-400 mt-0.5">$0</div>
+      </div>
+
+      <div class="goal-progress-meta">
+        <span class="progress-pill">PROGRESS</span>
+        <span class="progress-text" id="goalProgressText">0.00 / 5000 (0%)</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="goalProgressFill"></div>
+      </div>
+    </section>
+
+    <!-- 2. Productivity Trends Card -->
+    <section class="card">
+      <div class="trends-header">
+        <div class="trends-title">Productivity Trends</div>
+        <div class="seg-toggle">
+          <button type="button" class="seg-btn" id="trendWeeklyBtn">Weekly</button>
+          <button type="button" class="seg-btn active" id="trendMonthlyBtn">Monthly</button>
         </div>
-        <div class="subcard py-2 px-1.5">
-          <div class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400">Avg / Visit</div>
-          <div id="stat-avg" class="text-lg sm:text-xl font-extrabold text-amber-400 mt-0.5">0.00</div>
+      </div>
+      <div class="chart-wrap">
+        <svg id="trendSvg" class="chart-svg" viewBox="0 0 600 205" role="img" aria-label="wRVU Productivity Trends"></svg>
+      </div>
+      <div class="chart-caption" id="chartCaption">Tap any point on the chart to inspect totals</div>
+    </section>
+
+    <!-- 3. KPI Summary Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label" id="monthTotalLabel">DECEMBER TOTAL</div>
+        <div class="kpi-value-row">
+          <span class="kpi-num indigo" id="monthTotalVal">0.00</span>
+          <span class="kpi-unit">wRVU</span>
         </div>
+        <div class="kpi-sub" id="monthCompSub">$0 est. at $48/wRVU</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">ENCOUNTERS</div>
+        <div class="kpi-value-row">
+          <span class="kpi-num" id="monthEncVal">0</span>
+        </div>
+        <div class="kpi-sub" id="monthDaysSub">0 clinic days logged</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">DAILY AVERAGE</div>
+        <div class="kpi-value-row">
+          <span class="kpi-num teal" id="monthAvgVal">0.00</span>
+          <span class="kpi-unit">wRVU</span>
+        </div>
+        <div class="kpi-sub" id="avgPerEncSub">0.00 wRVU/encounter</div>
       </div>
     </div>
 
-    <!-- 3. NAVIGATION TABS -->
-    <nav class="grid grid-cols-3 gap-1.5 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800 mb-4">
-      <button id="tab-btn-builder" onclick="switchTab('builder')"
-        class="btn-pill py-2.5 px-2 text-xs sm:text-sm font-bold bg-sky-500 text-slate-950 shadow">
-        1. Visit Builder
-      </button>
-      <button id="tab-btn-tally" onclick="switchTab('tally')"
-        class="btn-pill py-2.5 px-2 text-xs sm:text-sm font-bold text-slate-400 hover:text-slate-200">
-        2. Quick Tally
-      </button>
-      <button id="tab-btn-schedule" onclick="switchTab('schedule')"
-        class="btn-pill py-2.5 px-2 text-xs sm:text-sm font-bold text-slate-400 hover:text-slate-200">
-        3. Table &amp; Annual
-      </button>
-    </nav>
+    <!-- 4. Month Navigator -->
+    <div class="month-nav">
+      <button type="button" class="nav-arrow" id="prevMonthBtn" aria-label="Previous month">‹</button>
+      <div class="month-heading" id="monthHeading" title="Tap to jump to current month">December 2026</div>
+      <button type="button" class="nav-arrow" id="nextMonthBtn" aria-label="Next month">›</button>
+    </div>
 
-    <!-- =========================================================================
-         TAB 1: SINGLE VISIT & MDM / TIME CODE HELPER
-    ========================================================================== -->
-    <section id="panel-builder" class="tab-panel active space-y-4">
-      <div class="card p-4 sm:p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 class="text-base sm:text-lg font-bold text-slate-50">E/M Code Selector (MDM or Time)</h2>
-          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-400 border border-sky-400/30">
-            2021+ AMA Guidelines
-          </span>
-        </div>
+    <!-- 5. Calendar Grid -->
+    <div class="calendar-card">
+      <div class="cal-weekdays">
+        <div>SUN</div><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div>
+      </div>
+      <div class="cal-days" id="calDays"></div>
+    </div>
 
-        <!-- Step A: Patient Type & Scoring Basis -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">Patient Status</label>
-            <div class="grid grid-cols-2 gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-700">
-              <button id="pt-est" onclick="setPatientType('est')" class="btn-pill py-2 text-xs sm:text-sm font-bold bg-sky-500 text-slate-950">
-                Established
-              </button>
-              <button id="pt-new" onclick="setPatientType('new')" class="btn-pill py-2 text-xs sm:text-sm font-bold text-slate-400 hover:text-white">
-                New Patient
-              </button>
-            </div>
-          </div>
+    <p class="hint-footer">Tap any date to log CPT/E&amp;M encounters or quick manual wRVUs • Saved locally on this device</p>
+  </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">Leveling Method</label>
-            <div class="grid grid-cols-2 gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-700">
-              <button id="method-mdm" onclick="setLevelMethod('mdm')" class="btn-pill py-2 text-xs sm:text-sm font-bold bg-sky-500 text-slate-950">
-                MDM Complexity
-              </button>
-              <button id="method-time" onclick="setLevelMethod('time')" class="btn-pill py-2 text-xs sm:text-sm font-bold text-slate-400 hover:text-white">
-                Total Time (Min)
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Step B1: MDM Complexity Grid -->
-        <div id="mdm-selector-box">
-          <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">
-            Medical Decision Making (MDM) Complexity
-          </label>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <button onclick="setMdmLevel('straightforward')" id="mdm-straightforward"
-              class="mdm-btn btn-pill p-3 text-left border border-slate-700 bg-slate-900/70 hover:border-sky-400">
-              <div class="text-xs font-bold text-slate-300">Straightforward</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">1 self-limited problem</div>
-            </button>
-            <button onclick="setMdmLevel('low')" id="mdm-low"
-              class="mdm-btn btn-pill p-3 text-left border border-slate-700 bg-slate-900/70 hover:border-sky-400">
-              <div class="text-xs font-bold text-slate-300">Low</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">1 stable chronic / acute</div>
-            </button>
-            <button onclick="setMdmLevel('moderate')" id="mdm-moderate"
-              class="mdm-btn btn-pill p-3 text-left border-2 border-sky-400 bg-sky-500/15">
-              <div class="text-xs font-bold text-sky-300">Moderate</div>
-              <div class="text-[11px] text-slate-300 mt-0.5">≥2 chronic / Rx mgmt</div>
-            </button>
-            <button onclick="setMdmLevel('high')" id="mdm-high"
-              class="mdm-btn btn-pill p-3 text-left border border-slate-700 bg-slate-900/70 hover:border-sky-400">
-              <div class="text-xs font-bold text-slate-300">High</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">Severe exacerbation / admit</div>
-            </button>
-          </div>
-        </div>
-
-        <!-- Step B2: Total Encounter Time Input -->
-        <div id="time-selector-box" class="hidden space-y-2.5">
-          <div class="flex items-center justify-between">
-            <label for="encounter-minutes" class="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-              Total Date-of-Encounter Time (Minutes)
-            </label>
-            <span id="time-threshold-hint" class="text-xs text-sky-400 font-semibold">Est: 30–39 min = 99214</span>
-          </div>
-          <div class="flex items-center gap-3">
-            <input id="encounter-minutes" type="number" min="1" max="240" value="32"
-              oninput="updateTimeMinutes(this.value)"
-              class="w-28 bg-slate-900 border border-slate-600 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-lg font-extrabold text-white focus:outline-none">
-            <div class="flex flex-wrap gap-1.5">
-              <button onclick="setPresetMinutes(15)" class="btn-pill px-2.5 py-1.5 text-xs font-bold bg-slate-800 border border-slate-700 text-slate-300">15m</button>
-              <button onclick="setPresetMinutes(25)" class="btn-pill px-2.5 py-1.5 text-xs font-bold bg-slate-800 border border-slate-700 text-slate-300">25m</button>
-              <button onclick="setPresetMinutes(35)" class="btn-pill px-2.5 py-1.5 text-xs font-bold bg-slate-800 border border-slate-700 text-slate-300">35m</button>
-              <button onclick="setPresetMinutes(45)" class="btn-pill px-2.5 py-1.5 text-xs font-bold bg-slate-800 border border-slate-700 text-slate-300">45m</button>
-              <button onclick="setPresetMinutes(60)" class="btn-pill px-2.5 py-1.5 text-xs font-bold bg-slate-800 border border-slate-700 text-slate-300">60m</button>
-              <button onclick="setPresetMinutes(75)" class="btn-pill px-2.5 py-1.5 text-xs font-bold bg-slate-800 border border-slate-700 text-slate-300">75m</button>
-            </div>
-          </div>
-          <p id="prolonged-auto-note" class="text-xs text-amber-400 font-medium hidden">
-            ⚡ Exceeds Level 5 threshold — G2212 prolonged service units automatically calculated below!
-          </p>
-        </div>
-
-        <!-- Step C: Recommended Base Code Highlight Banner -->
-        <div class="subcard p-3.5 border-sky-400/50 bg-sky-950/25 flex items-center justify-between gap-3">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Recommended Base E/M</span>
-              <button onclick="toggleNurseVisit99211()" id="btn-99211"
-                class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 hover:text-white">
-                Use 99211 Nurse Visit
-              </button>
-            </div>
-            <div class="flex items-baseline gap-2.5 mt-1">
-              <span id="rec-cpt-code" class="text-2xl font-extrabold text-white">99214</span>
-              <span id="rec-cpt-desc" class="text-xs sm:text-sm text-slate-300 font-medium">Established Office Visit — Level 4</span>
-            </div>
-          </div>
-          <div class="text-right shrink-0">
-            <div class="text-[11px] uppercase font-semibold text-slate-400">Base wRVU</div>
-            <div id="rec-cpt-wrvu" class="text-xl font-extrabold text-sky-400">1.92</div>
-          </div>
-        </div>
-
-        <!-- Step D: One-Tap Add-On & Procedure Modifiers -->
+  <!-- Day Logger Bottom Sheet -->
+  <div class="overlay" id="dayOverlay">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="daySheetTitle">
+      <div class="sheet-head">
         <div>
-          <div class="flex items-center justify-between mb-2">
-            <label class="text-xs font-semibold text-amber-400 uppercase tracking-wider">
-              Add-On Modifiers &amp; Office Procedures
-            </label>
-            <button onclick="clearBuilderAddons()" class="text-xs text-slate-400 hover:text-slate-200 underline">
-              Clear Add-ons
-            </button>
-          </div>
-
-          <!-- Prolonged Services G2212 Stepper -->
-          <div class="subcard p-2.5 mb-2.5 flex items-center justify-between">
-            <div>
-              <div class="text-xs sm:text-sm font-bold text-amber-300">G2212 — Prolonged Office Services (each +15 min)</div>
-              <div class="text-[11px] text-slate-400">Beyond 99205 (≥74 min) or 99215 (≥54 min) • <span id="g2212-unit-wrvu" class="text-amber-400 font-semibold">0.61</span> wRVU/unit</div>
-            </div>
-            <div class="flex items-center gap-2">
-              <button onclick="adjustG2212(-1)" class="btn-pill w-8 h-8 bg-slate-800 border border-slate-600 text-white font-bold">−</button>
-              <span id="g2212-units" class="w-6 text-center font-extrabold text-amber-400">0</span>
-              <button onclick="adjustG2212(1)" class="btn-pill w-8 h-8 bg-amber-500/20 border border-amber-400/50 text-amber-300 font-bold">+</button>
-            </div>
-          </div>
-
-          <!-- Toggleable Add-on Chips Grid -->
-          <div id="addon-toggles-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <!-- Populated dynamically from CPT schedule -->
-          </div>
+          <div class="sheet-title" id="daySheetTitle">Day Log</div>
+          <div class="sheet-summary" id="daySheetSummary">0 visits • 0.00 wRVU</div>
         </div>
-
-        <!-- Step E: Current Built Encounter Preview & Add Button -->
-        <div class="pt-2 border-t border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <div class="text-xs text-slate-400 font-semibold">Current Visit Subtotal</div>
-            <div class="flex items-baseline gap-2 mt-0.5">
-              <span id="builder-total-wrvu" class="text-2xl font-extrabold text-emerald-400">1.92 wRVU</span>
-              <span id="builder-total-comp" class="text-sm font-bold text-slate-300">($86.40)</span>
-            </div>
-            <div id="builder-codes-summary" class="text-xs text-slate-400 mt-0.5 truncate max-w-md">
-              CPT: 99214
-            </div>
-          </div>
-
-          <button onclick="addBuiltVisitToSession()"
-            class="btn-pill py-3 px-5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg flex items-center justify-center gap-2 shrink-0">
-            <span>+ Add Visit to Session</span>
-          </button>
-        </div>
+        <button type="button" class="close-btn" id="closeDayBtn" aria-label="Close">✕</button>
       </div>
-    </section>
 
-    <!-- =========================================================================
-         TAB 2: QUICK CLINIC SESSION / DAILY TALLY GRID
-    ========================================================================== -->
-    <section id="panel-tally" class="tab-panel space-y-4">
-      <div class="card p-4 sm:p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-50">Quick Clinic Session Tally</h2>
-            <p class="text-xs text-slate-400">Tap + / − to rapidly tally encounters &amp; add-ons across a clinic half-day or full day.</p>
-          </div>
-          <div class="text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-lg self-start">
-            Tally Subtotal: <span id="tally-tab-wrvu">0.00</span> wRVU
-          </div>
-        </div>
-
-        <!-- Category Groups rendered dynamically -->
-        <div id="quick-tally-groups" class="space-y-4"></div>
+      <div class="sheet-tabs">
+        <button type="button" class="sheet-tab active" id="tabCptBtn">CPT / E&amp;M Tally</button>
+        <button type="button" class="sheet-tab" id="tabManualBtn">Quick Entry &amp; Note</button>
       </div>
-    </section>
 
-    <!-- =========================================================================
-         TAB 3: CUSTOM CPT / EDITABLE wRVU TABLE & ANNUAL PROJECTION
-    ========================================================================== -->
-    <section id="panel-schedule" class="tab-panel space-y-4">
-      <!-- Annual Compensation Projection Card -->
-      <div class="card p-4 sm:p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-50">Annual wRVU &amp; Compensation Projection</h2>
-            <p class="text-xs text-slate-400">Projects your current session wRVUs across your annual clinic schedule.</p>
+      <div class="sheet-body">
+        <div id="paneCpt"></div>
+        <div id="paneManual" class="hidden">
+          <div class="field-block">
+            <label for="manualVisitsInput" class="field-lbl">Additional Manual Encounters</label>
+            <input type="number" id="manualVisitsInput" class="text-input" min="0" step="1" placeholder="0">
           </div>
-          <span class="text-xs font-bold text-emerald-400 bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-1 rounded-full">
-            Live Model
-          </span>
-        </div>
-
-        <div class="grid grid-cols-3 gap-2.5">
-          <div class="subcard p-2.5">
-            <label for="proj-daily-wrvu" class="block text-[11px] font-semibold text-slate-400">Daily wRVUs</label>
-            <input id="proj-daily-wrvu" type="number" step="0.1" min="0" value="22.0"
-              oninput="renderAnnualProjection()"
-              class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-extrabold text-sky-400 mt-1 focus:outline-none focus:border-sky-400">
-            <button onclick="syncSessionToProjection()" class="text-[10px] text-sky-400 hover:underline mt-1 font-semibold">
-              Use Session (<span id="sync-session-val">0.00</span>)
-            </button>
+          <div class="field-block">
+            <label for="manualRvuInput" class="field-lbl">Additional Manual wRVUs (e.g., procedures or Epic total)</label>
+            <input type="number" id="manualRvuInput" class="text-input" min="0" step="0.01" placeholder="0.00">
           </div>
-
-          <div class="subcard p-2.5">
-            <label for="proj-days-week" class="block text-[11px] font-semibold text-slate-400">Clinic Days / Wk</label>
-            <input id="proj-days-week" type="number" step="0.5" min="0.5" max="7" value="4.5"
-              oninput="renderAnnualProjection()"
-              class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-extrabold text-white mt-1 focus:outline-none focus:border-sky-400">
-          </div>
-
-          <div class="subcard p-2.5">
-            <label for="proj-weeks-year" class="block text-[11px] font-semibold text-slate-400">Weeks / Year</label>
-            <input id="proj-weeks-year" type="number" step="1" min="1" max="52" value="46"
-              oninput="renderAnnualProjection()"
-              class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-extrabold text-white mt-1 focus:outline-none focus:border-sky-400">
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3 pt-1">
-          <div class="subcard p-3.5 border-sky-400/30 bg-sky-950/20">
-            <div class="text-xs font-semibold text-slate-400">Projected Annual wRVUs</div>
-            <div id="proj-annual-wrvu" class="text-2xl font-extrabold text-sky-400 mt-0.5">4,554.0</div>
-            <div id="proj-total-days" class="text-[11px] text-slate-400 mt-0.5">207 clinic days/yr</div>
-          </div>
-          <div class="subcard p-3.5 border-emerald-400/30 bg-emerald-950/20">
-            <div class="text-xs font-semibold text-slate-400">Est. Annual Productivity</div>
-            <div id="proj-annual-comp" class="text-2xl font-extrabold text-emerald-400 mt-0.5">$204,930</div>
-            <div id="proj-cf-note" class="text-[11px] text-slate-400 mt-0.5">@ $45.00 / wRVU</div>
+          <div class="field-block">
+            <label for="dayNoteInput" class="field-lbl">Day Note (Optional)</label>
+            <textarea id="dayNoteInput" class="note-input" placeholder="e.g., Half-day clinic, urgent add-ons, procedures..."></textarea>
           </div>
         </div>
       </div>
 
-      <!-- Custom CPT Code Adder & Editable wRVU Schedule -->
-      <div class="card p-4 sm:p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-50">Editable CPT &amp; wRVU Schedule</h2>
-            <p class="text-xs text-slate-400">Edit any wRVU value below to match your contract schedule, or add custom CPTs.</p>
-          </div>
-          <button onclick="restoreDefaultSchedule()" class="btn-pill px-3 py-1.5 text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600">
-            Restore CMS Defaults
-          </button>
-        </div>
-
-        <!-- Add Custom CPT Form -->
-        <div class="subcard p-3 grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
-          <div class="sm:col-span-3">
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1">CPT / HCPCS</label>
-            <input id="custom-cpt-code" type="text" placeholder="e.g. 99497" maxlength="10"
-              class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white uppercase focus:outline-none focus:border-sky-400">
-          </div>
-          <div class="sm:col-span-5">
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Description</label>
-            <input id="custom-cpt-desc" type="text" placeholder="e.g. Advance Care Planning (30m)"
-              class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-400">
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1">wRVU</label>
-            <input id="custom-cpt-wrvu" type="number" step="0.01" min="0" placeholder="1.50"
-              class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-amber-400 focus:outline-none focus:border-sky-400">
-          </div>
-          <div class="sm:col-span-2">
-            <button onclick="addCustomCptCode()" class="btn-pill w-full py-1.5 px-3 bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs">
-              + Add CPT
-            </button>
-          </div>
-        </div>
-
-        <!-- Editable CPT Table -->
-        <div class="overflow-x-auto rounded-xl border border-slate-700">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="bg-slate-900/90 text-slate-400 uppercase tracking-wider border-b border-slate-700">
-                <th class="py-2.5 px-3">Code</th>
-                <th class="py-2.5 px-3">Category</th>
-                <th class="py-2.5 px-3">Description</th>
-                <th class="py-2.5 px-3 text-right">wRVU</th>
-                <th class="py-2.5 px-2 text-center"></th>
-              </tr>
-            </thead>
-            <tbody id="editable-cpt-tbody" class="divide-y divide-slate-800">
-              <!-- Populated dynamically -->
-            </tbody>
-          </table>
-        </div>
+      <div class="sheet-foot">
+        <button type="button" class="danger-btn" id="clearDayBtn">Clear Day</button>
+        <button type="button" class="done-btn" id="doneDayBtn">Done</button>
       </div>
-    </section>
+    </div>
+  </div>
 
-    <!-- 4. CURRENT ENCOUNTER LOG LIST -->
-    <section class="card p-4 sm:p-5 mt-4 space-y-3">
-      <div class="flex items-center justify-between">
+  <!-- Settings & Backup Sheet -->
+  <div class="overlay" id="settingsOverlay">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="sheet-head">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-slate-50">Current Encounter Log</h2>
-          <p class="text-xs text-slate-400">Individual visits added from the Visit Builder (saved offline automatically).</p>
+          <div class="sheet-title" id="settingsTitle">Settings, Weights &amp; Backup</div>
+          <div class="sheet-summary">Customize conversion factor, CPT wRVUs, and export data</div>
         </div>
-        <span id="log-count-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-slate-300">
-          0 logged
-        </span>
+        <button type="button" class="close-btn" id="closeSettingsBtn" aria-label="Close">✕</button>
       </div>
 
-      <div id="encounter-log-list" class="space-y-2">
-        <!-- Empty state or logged encounter rows -->
-      </div>
-    </section>
+      <div class="sheet-body">
+        <div class="field-block">
+          <label for="cfInput" class="field-lbl">Conversion Factor ($ / wRVU)</label>
+          <input type="number" id="cfInput" class="text-input" min="0" step="0.5">
+        </div>
 
-    <!-- 5. CLINICAL REFERENCE NOTE & FOOTER -->
-    <footer class="mt-5 px-2 text-center space-y-2">
-      <p class="text-xs text-slate-400 leading-relaxed max-w-2xl mx-auto">
-        <strong class="text-slate-300">Clinical Reference Note:</strong> Default wRVU weights reflect standard CMS Medicare Physician Fee Schedule (MPFS) work RVUs and are fully editable in Tab 3 to match your specific institutional or contractual compensation schedule.
-      </p>
-      <div class="text-[11px] text-slate-500">
-        ChetMed Clinical Suite • rchetram.com
-      </div>
-    </footer>
+        <div class="field-lbl">Data Export &amp; Backup</div>
+        <div class="btn-grid">
+          <button type="button" class="util-btn" id="exportCsvBtn">⬇ Export CSV</button>
+          <button type="button" class="util-btn" id="exportJsonBtn">⬇ Backup JSON</button>
+          <button type="button" class="util-btn" id="importJsonBtn">⬆ Restore JSON</button>
+          <button type="button" class="util-btn" id="resetWeightsBtn">↺ Default CPT wRVUs</button>
+        </div>
+        <input type="file" id="importFileInput" accept="application/json" class="hidden">
 
+        <div class="field-lbl" style="margin-top:8px;">Editable CPT wRVU Values</div>
+        <div class="rvu-weight-grid" id="weightGrid"></div>
+      </div>
+
+      <div class="sheet-foot">
+        <button type="button" class="danger-btn" id="wipeAllBtn">Clear All Logs</button>
+        <button type="button" class="done-btn" id="doneSettingsBtn">Done</button>
+      </div>
+    </div>
   </div>
 
 <script>
-/**
- * ============================================================================
- * 1. DEFAULT CMS MPFS OUTPATIENT CPT & wRVU SCHEDULE
- * ============================================================================
- */
-const DEFAULT_CPT_SCHEDULE = [
-  // Established Office E/M
-  { code: '99211', category: 'Est E/M', desc: 'Established Office Visit — Level 1 (Nurse)', wrvu: 0.18, isVisit: true, inTally: false },
-  { code: '99212', category: 'Est E/M', desc: 'Established Office Visit — Level 2 (10–19m)', wrvu: 0.70, isVisit: true, inTally: true },
-  { code: '99213', category: 'Est E/M', desc: 'Established Office Visit — Level 3 (20–29m)', wrvu: 1.30, isVisit: true, inTally: true },
-  { code: '99214', category: 'Est E/M', desc: 'Established Office Visit — Level 4 (30–39m)', wrvu: 1.92, isVisit: true, inTally: true },
-  { code: '99215', category: 'Est E/M', desc: 'Established Office Visit — Level 5 (40–54m)', wrvu: 2.80, isVisit: true, inTally: true },
+(() => {
+  const STORE_LOGS = "chetmed_wrvu_logs_v2";
+  const STORE_GOALS = "chetmed_wrvu_goals_v2";
+  const STORE_CF = "chetmed_wrvu_cf_v2";
+  const STORE_WEIGHTS = "chetmed_wrvu_weights_v2";
 
-  // New Patient Office E/M
-  { code: '99202', category: 'New E/M', desc: 'New Patient Office Visit — Level 2 (15–29m)', wrvu: 0.93, isVisit: true, inTally: true },
-  { code: '99203', category: 'New E/M', desc: 'New Patient Office Visit — Level 3 (30–44m)', wrvu: 1.60, isVisit: true, inTally: true },
-  { code: '99204', category: 'New E/M', desc: 'New Patient Office Visit — Level 4 (45–59m)', wrvu: 2.60, isVisit: true, inTally: true },
-  { code: '99205', category: 'New E/M', desc: 'New Patient Office Visit — Level 5 (60–74m)', wrvu: 3.50, isVisit: true, inTally: true },
+  const MONTH_NAMES = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ];
+  const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-  // Preventive Medicine — New Patient
-  { code: '99381', category: 'Prev New', desc: 'Preventive Exam New — Infant (<1 yr)', wrvu: 1.50, isVisit: true, inTally: true },
-  { code: '99382', category: 'Prev New', desc: 'Preventive Exam New — Early Child (1–4y)', wrvu: 1.60, isVisit: true, inTally: true },
-  { code: '99383', category: 'Prev New', desc: 'Preventive Exam New — Late Child (5–11y)', wrvu: 1.70, isVisit: true, inTally: true },
-  { code: '99384', category: 'Prev New', desc: 'Preventive Exam New — Adolescent (12–17y)', wrvu: 2.00, isVisit: true, inTally: true },
-  { code: '99385', category: 'Prev New', desc: 'Preventive Exam New — Adult (18–39y)', wrvu: 1.92, isVisit: true, inTally: true },
-  { code: '99386', category: 'Prev New', desc: 'Preventive Exam New — Adult (40–64y)', wrvu: 2.30, isVisit: true, inTally: true },
-  { code: '99387', category: 'Prev New', desc: 'Preventive Exam New — Adult (65+ yrs)', wrvu: 2.50, isVisit: true, inTally: true },
+  const BASE_CODES = [
+    { group: "Outpatient Office Visits (E/M)", code: "99213", rvu: 1.30, desc: "Established • Low MDM / 20–29 min", isVisit: true },
+    { group: "Outpatient Office Visits (E/M)", code: "99214", rvu: 1.92, desc: "Established • Moderate MDM / 30–39 min", isVisit: true },
+    { group: "Outpatient Office Visits (E/M)", code: "99215", rvu: 2.80, desc: "Established • High MDM / 40–54 min", isVisit: true },
+    { group: "Outpatient Office Visits (E/M)", code: "99212", rvu: 0.70, desc: "Established • Straightforward / 10–19 min", isVisit: true },
+    { group: "Outpatient Office Visits (E/M)", code: "99203", rvu: 1.60, desc: "New Patient • Low MDM / 30–44 min", isVisit: true },
+    { group: "Outpatient Office Visits (E/M)", code: "99204", rvu: 2.60, desc: "New Patient • Moderate MDM / 45–59 min", isVisit: true },
+    { group: "Outpatient Office Visits (E/M)", code: "99205", rvu: 3.50, desc: "New Patient • High MDM / 60–74 min", isVisit: true },
+    { group: "Outpatient Office Visits (E/M)", code: "99211", rvu: 0.18, desc: "Established • Minimal / Nurse Visit", isVisit: true },
+    { group: "Add-Ons, Preventive & Care Mgmt", code: "G2211", rvu: 0.33, desc: "Longitudinal Care Complexity Add-On", isVisit: false },
+    { group: "Add-Ons, Preventive & Care Mgmt", code: "99395", rvu: 1.75, desc: "Preventive Est. (Age 18–39)", isVisit: true },
+    { group: "Add-Ons, Preventive & Care Mgmt", code: "99396", rvu: 1.90, desc: "Preventive Est. (Age 40–64)", isVisit: true },
+    { group: "Add-Ons, Preventive & Care Mgmt", code: "99397", rvu: 2.00, desc: "Preventive Est. (Age 65+)", isVisit: true },
+    { group: "Add-Ons, Preventive & Care Mgmt", code: "99386", rvu: 2.33, desc: "Preventive New (Age 40–64)", isVisit: true },
+    { group: "Add-Ons, Preventive & Care Mgmt", code: "99495", rvu: 2.78, desc: "TCM • Moderate Complexity (14-Day)", isVisit: true },
+    { group: "Add-Ons, Preventive & Care Mgmt", code: "99496", rvu: 3.79, desc: "TCM • High Complexity (7-Day)", isVisit: true },
+    { group: "Add-Ons, Preventive & Care Mgmt", code: "99497", rvu: 1.50, desc: "Advance Care Planning (First 30 min)", isVisit: false },
+    { group: "Add-Ons, Preventive & Care Mgmt", code: "99406", rvu: 0.24, desc: "Tobacco Cessation (3–10 min)", isVisit: false }
+  ];
 
-  // Preventive Medicine — Established Patient
-  { code: '99391', category: 'Prev Est', desc: 'Preventive Exam Est — Infant (<1 yr)', wrvu: 1.37, isVisit: true, inTally: true },
-  { code: '99392', category: 'Prev Est', desc: 'Preventive Exam Est — Early Child (1–4y)', wrvu: 1.50, isVisit: true, inTally: true },
-  { code: '99393', category: 'Prev Est', desc: 'Preventive Exam Est — Late Child (5–11y)', wrvu: 1.50, isVisit: true, inTally: true },
-  { code: '99394', category: 'Prev Est', desc: 'Preventive Exam Est — Adolescent (12–17y)', wrvu: 1.70, isVisit: true, inTally: true },
-  { code: '99395', category: 'Prev Est', desc: 'Preventive Exam Est — Adult (18–39y)', wrvu: 1.75, isVisit: true, inTally: true },
-  { code: '99396', category: 'Prev Est', desc: 'Preventive Exam Est — Adult (40–64y)', wrvu: 1.90, isVisit: true, inTally: true },
-  { code: '99397', category: 'Prev Est', desc: 'Preventive Exam Est — Adult (65+ yrs)', wrvu: 2.00, isVisit: true, inTally: true },
-
-  // Medicare AWV & Transitional Care Management (TCM)
-  { code: 'G0438', category: 'AWV / TCM', desc: 'Medicare Annual Wellness Visit — Initial', wrvu: 2.60, isVisit: true, inTally: true },
-  { code: 'G0439', category: 'AWV / TCM', desc: 'Medicare Annual Wellness Visit — Subsequent', wrvu: 1.92, isVisit: true, inTally: true },
-  { code: '99495', category: 'AWV / TCM', desc: 'Transitional Care Mgmt — Moderate (14-day)', wrvu: 2.78, isVisit: true, inTally: true, inBuilderAddon: true },
-  { code: '99496', category: 'AWV / TCM', desc: 'Transitional Care Mgmt — High (7-day)', wrvu: 3.79, isVisit: true, inTally: true, inBuilderAddon: true },
-
-  // Add-On Modifiers & Office Procedures
-  { code: 'G2211', category: 'Add-On', desc: 'Visit Complexity Inherent to Longitudinal Care', wrvu: 0.33, isVisit: false, inTally: true, inBuilderAddon: true },
-  { code: 'G2212', category: 'Add-On', desc: 'Prolonged Office E/M Services (each +15 min)', wrvu: 0.61, isVisit: false, inTally: false, inBuilderAddon: false },
-  { code: '99406', category: 'Add-On', desc: 'Smoking/Tobacco Cessation (3–10 min)', wrvu: 0.24, isVisit: false, inTally: false, inBuilderAddon: true },
-  { code: '99407', category: 'Add-On', desc: 'Smoking/Tobacco Cessation (>10 min)', wrvu: 0.50, isVisit: false, inTally: false, inBuilderAddon: true },
-  { code: 'G0442', category: 'Add-On', desc: 'Annual Alcohol Misuse Screening (15 min)', wrvu: 0.18, isVisit: false, inTally: false, inBuilderAddon: true },
-  { code: 'G0444', category: 'Add-On', desc: 'Annual Depression Screening (15 min)', wrvu: 0.18, isVisit: false, inTally: false, inBuilderAddon: true },
-  { code: '90460', category: 'Add-On', desc: 'Immunization Admin w/ Counseling (1st comp)', wrvu: 0.17, isVisit: false, inTally: false, inBuilderAddon: true },
-  { code: '90471', category: 'Add-On', desc: 'Immunization Admin (1st vaccine)', wrvu: 0.17, isVisit: false, inTally: false, inBuilderAddon: true },
-  { code: '93000', category: 'Procedure', desc: 'Electrocardiogram (12-Lead EKG w/ Interp)', wrvu: 0.17, isVisit: false, inTally: false, inBuilderAddon: true },
-  { code: '20610', category: 'Procedure', desc: 'Major Joint / Bursa Aspiration or Injection', wrvu: 0.79, isVisit: false, inTally: false, inBuilderAddon: true },
-  { code: '17110', category: 'Procedure', desc: 'Destruction Benign Lesions (up to 14)', wrvu: 0.70, isVisit: false, inTally: false, inBuilderAddon: true },
-  { code: '69210', category: 'Procedure', desc: 'Impacted Cerumen Removal (Unilateral)', wrvu: 0.61, isVisit: false, inTally: false, inBuilderAddon: true },
-  { code: 'Q0091', category: 'Procedure', desc: 'Screening Pap Smear / Pelvic Collection', wrvu: 0.37, isVisit: false, inTally: false, inBuilderAddon: true }
-];
-
-const STORAGE_KEY = 'chetmed_outpatient_wrvu_v1';
-
-/**
- * ============================================================================
- * 2. APPLICATION STATE
- * ============================================================================
- */
-let state = {
-  cf: 45.00,
-  schedule: JSON.parse(JSON.stringify(DEFAULT_CPT_SCHEDULE)),
-  tallyCounts: {},     // { '99214': 5, 'G2211': 3, ... }
-  encounterLog: [],    // [{ id, timestamp, codes: ['99214','G2211'], totalWrvu: 2.25, label: '...' }]
-  projection: {
-    dailyWrvu: 22.0,
-    daysPerWeek: 4.5,
-    weeksPerYear: 46
-  }
-};
-
-// Ephemeral Builder State (Tab 1)
-let builderState = {
-  patientType: 'est',      // 'est' | 'new'
-  levelMethod: 'mdm',      // 'mdm' | 'time'
-  mdmLevel: 'moderate',    // 'straightforward' | 'low' | 'moderate' | 'high'
-  minutes: 32,
-  useNurse99211: false,
-  g2212Units: 0,
-  selectedAddons: new Set()
-};
-
-/**
- * ============================================================================
- * 3. PERSISTENCE (LOCALSTORAGE)
- * ============================================================================
- */
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (typeof parsed.cf === 'number') state.cf = parsed.cf;
-      if (Array.isArray(parsed.schedule) && parsed.schedule.length > 0) state.schedule = parsed.schedule;
-      if (parsed.tallyCounts && typeof parsed.tallyCounts === 'object') state.tallyCounts = parsed.tallyCounts;
-      if (Array.isArray(parsed.encounterLog)) state.encounterLog = parsed.encounterLog;
-      if (parsed.projection) state.projection = { ...state.projection, ...parsed.projection };
-    }
-  } catch (err) {
-    console.warn('Could not load saved wRVU state:', err);
-  }
-}
-
-function saveState() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (err) {
-    console.warn('Could not save wRVU state:', err);
-  }
-}
-
-function getCptItem(code) {
-  return state.schedule.find(item => item.code === code);
-}
-
-function getWrvu(code) {
-  const item = getCptItem(code);
-  return item ? Number(item.wrvu) || 0 : 0;
-}
-
-/**
- * ============================================================================
- * 4. VISIT BUILDER LOGIC (TAB 1)
- * ============================================================================
- */
-function setPatientType(type) {
-  builderState.patientType = type;
-  builderState.useNurse99211 = false;
-
-  document.getElementById('pt-est').className = type === 'est'
-    ? 'btn-pill py-2 text-xs sm:text-sm font-bold bg-sky-500 text-slate-950'
-    : 'btn-pill py-2 text-xs sm:text-sm font-bold text-slate-400 hover:text-white';
-  document.getElementById('pt-new').className = type === 'new'
-    ? 'btn-pill py-2 text-xs sm:text-sm font-bold bg-sky-500 text-slate-950'
-    : 'btn-pill py-2 text-xs sm:text-sm font-bold text-slate-400 hover:text-white';
-
-  const btn99211 = document.getElementById('btn-99211');
-  btn99211.style.display = type === 'est' ? 'inline-block' : 'none';
-
-  if (builderState.levelMethod === 'time') {
-    recalcTimeAndProlonged();
-  }
-  renderBuilderPreview();
-}
-
-function setLevelMethod(method) {
-  builderState.levelMethod = method;
-  builderState.useNurse99211 = false;
-
-  document.getElementById('method-mdm').className = method === 'mdm'
-    ? 'btn-pill py-2 text-xs sm:text-sm font-bold bg-sky-500 text-slate-950'
-    : 'btn-pill py-2 text-xs sm:text-sm font-bold text-slate-400 hover:text-white';
-  document.getElementById('method-time').className = method === 'time'
-    ? 'btn-pill py-2 text-xs sm:text-sm font-bold bg-sky-500 text-slate-950'
-    : 'btn-pill py-2 text-xs sm:text-sm font-bold text-slate-400 hover:text-white';
-
-  document.getElementById('mdm-selector-box').classList.toggle('hidden', method !== 'mdm');
-  document.getElementById('time-selector-box').classList.toggle('hidden', method !== 'time');
-
-  if (method === 'time') {
-    recalcTimeAndProlonged();
-  }
-  renderBuilderPreview();
-}
-
-function setMdmLevel(level) {
-  builderState.mdmLevel = level;
-  builderState.useNurse99211 = false;
-
-  ['straightforward', 'low', 'moderate', 'high'].forEach(lvl => {
-    const el = document.getElementById(`mdm-${lvl}`);
-    if (lvl === level) {
-      el.className = 'mdm-btn btn-pill p-3 text-left border-2 border-sky-400 bg-sky-500/15';
-      el.querySelector('div:first-child').className = 'text-xs font-bold text-sky-300';
-    } else {
-      el.className = 'mdm-btn btn-pill p-3 text-left border border-slate-700 bg-slate-900/70 hover:border-sky-400';
-      el.querySelector('div:first-child').className = 'text-xs font-bold text-slate-300';
-    }
-  });
-
-  renderBuilderPreview();
-}
-
-function setPresetMinutes(mins) {
-  document.getElementById('encounter-minutes').value = mins;
-  updateTimeMinutes(mins);
-}
-
-function updateTimeMinutes(val) {
-  const mins = Math.max(1, parseInt(val, 10) || 1);
-  builderState.minutes = mins;
-  builderState.useNurse99211 = false;
-  recalcTimeAndProlonged();
-  renderBuilderPreview();
-}
-
-function recalcTimeAndProlonged() {
-  const mins = builderState.minutes;
-  const isEst = builderState.patientType === 'est';
-  const prolongedNote = document.getElementById('prolonged-auto-note');
-
-  // CMS 2024/2025/2026 G2212 Prolonged Service Thresholds:
-  // Established 99215 = 40-54 min; 1st G2212 unit starts at 55 min (full 15 min beyond 40? CMS rule: 55-69 min = 1 unit, +15m each)
-  // New 99205 = 60-74 min; 1st G2212 unit starts at 75 min (75-89 min = 1 unit, +15m each)
-  if (isEst) {
-    if (mins >= 55) {
-      builderState.g2212Units = Math.floor((mins - 40) / 15);
-      prolongedNote.classList.remove('hidden');
-    } else {
-      builderState.g2212Units = 0;
-      prolongedNote.classList.add('hidden');
-    }
-  } else {
-    if (mins >= 75) {
-      builderState.g2212Units = Math.floor((mins - 60) / 15);
-      prolongedNote.classList.remove('hidden');
-    } else {
-      builderState.g2212Units = 0;
-      prolongedNote.classList.add('hidden');
+  function loadJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
     }
   }
-}
 
-function toggleNurseVisit99211() {
-  builderState.useNurse99211 = !builderState.useNurse99211;
-  renderBuilderPreview();
-}
+  let logs = loadJson(STORE_LOGS, {});
+  let goals = loadJson(STORE_GOALS, {});
+  let customWeights = loadJson(STORE_WEIGHTS, {});
+  let cfRate = parseFloat(localStorage.getItem(STORE_CF));
+  if (!Number.isFinite(cfRate) || cfRate < 0) cfRate = 48;
 
-function adjustG2212(delta) {
-  builderState.g2212Units = Math.max(0, builderState.g2212Units + delta);
-  renderBuilderPreview();
-}
+  const today = new Date();
+  let viewYear = today.getFullYear();
+  let viewMonth = today.getMonth();
+  let trendMode = "monthly";
+  let selectedDateKey = null;
 
-function toggleBuilderAddon(code) {
-  if (builderState.selectedAddons.has(code)) {
-    builderState.selectedAddons.delete(code);
-  } else {
-    builderState.selectedAddons.add(code);
+  function dateKey(y, m, d) {
+    return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
   }
-  renderAddonToggles();
-  renderBuilderPreview();
-}
 
-function clearBuilderAddons() {
-  builderState.selectedAddons.clear();
-  builderState.g2212Units = 0;
-  renderAddonToggles();
-  renderBuilderPreview();
-}
+  function parseDateKey(key) {
+    const [y, m, d] = key.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  }
 
-function getRecommendedBaseCode() {
-  const isEst = builderState.patientType === 'est';
-  if (isEst && builderState.useNurse99211) return '99211';
+  function getWeight(code) {
+    const v = parseFloat(customWeights[code]);
+    if (Number.isFinite(v) && v >= 0) return v;
+    const base = BASE_CODES.find(c => c.code === code);
+    return base ? base.rvu : 0;
+  }
 
-  if (builderState.levelMethod === 'mdm') {
-    const mapEst = { straightforward: '99212', low: '99213', moderate: '99214', high: '99215' };
-    const mapNew = { straightforward: '99202', low: '99203', moderate: '99204', high: '99205' };
-    return isEst ? mapEst[builderState.mdmLevel] : mapNew[builderState.mdmLevel];
-  } else {
-    const m = builderState.minutes;
-    if (isEst) {
-      if (m < 10) return '99211';
-      if (m <= 19) return '99212';
-      if (m <= 29) return '99213';
-      if (m <= 39) return '99214';
-      return '99215';
-    } else {
-      if (m <= 29) return '99202';
-      if (m <= 44) return '99203';
-      if (m <= 59) return '99204';
-      return '99205';
+  function getGoal(year) {
+    const g = parseFloat(goals[String(year)]);
+    return Number.isFinite(g) && g > 0 ? g : 5000;
+  }
+
+  function getDayStats(key) {
+    const entry = logs[key];
+    if (!entry) return { visits: 0, rvu: 0, hasData: false };
+    let visits = 0;
+    let rvu = 0;
+    const counts = entry.counts || {};
+    BASE_CODES.forEach(item => {
+      const qty = parseInt(counts[item.code] || 0, 10) || 0;
+      if (qty > 0) {
+        rvu += qty * getWeight(item.code);
+        if (item.isVisit) visits += qty;
+      }
+    });
+    const mVisits = parseInt(entry.manualVisits || 0, 10) || 0;
+    const mRvu = parseFloat(entry.manualRvu || 0) || 0;
+    visits += mVisits;
+    rvu += mRvu;
+    return { visits, rvu, hasData: visits > 0 || rvu > 0 };
+  }
+
+  function ensureEntry(key) {
+    if (!logs[key]) logs[key] = { counts: {}, manualVisits: 0, manualRvu: 0, note: "" };
+    if (!logs[key].counts) logs[key].counts = {};
+    return logs[key];
+  }
+
+  function pruneEmptyEntry(key) {
+    const e = logs[key];
+    if (!e) return;
+    const hasCounts = Object.values(e.counts || {}).some(v => parseInt(v, 10) > 0);
+    const hasManual = (parseInt(e.manualVisits || 0, 10) > 0) || (parseFloat(e.manualRvu || 0) > 0);
+    const hasNote = (e.note || "").trim().length > 0;
+    if (!hasCounts && !hasManual && !hasNote) delete logs[key];
+  }
+
+  function saveLogs() {
+    localStorage.setItem(STORE_LOGS, JSON.stringify(logs));
+  }
+
+  function renderGoal() {
+    const target = getGoal(viewYear);
+    let annualRvu = 0;
+    const prefix = `${viewYear}-`;
+    Object.keys(logs).forEach(k => {
+      if (k.startsWith(prefix)) annualRvu += getDayStats(k).rvu;
+    });
+    const pct = target > 0 ? Math.round((annualRvu / target) * 100) : 0;
+    const barWidth = Math.min(100, Math.max(0, (annualRvu / target) * 100));
+
+    document.getElementById("goalTitle").textContent = `Annual wRVU Goal (${viewYear})`;
+    document.getElementById("goalTargetText").textContent = target.toLocaleString();
+    document.getElementById("goalProgressText").textContent = `${annualRvu.toFixed(2)} / ${target} (${pct}%)`;
+    document.getElementById("goalProgressFill").style.width = `${barWidth}%`;
+  }
+
+  function getTrendPoints() {
+    if (trendMode === "monthly") {
+      return MONTH_SHORT.map((label, mIdx) => {
+        const prefix = `${viewYear}-${String(mIdx + 1).padStart(2, "0")}-`;
+        let sum = 0, visits = 0;
+        Object.keys(logs).forEach(k => {
+          if (k.startsWith(prefix)) {
+            const st = getDayStats(k);
+            sum += st.rvu;
+            visits += st.visits;
+          }
+        });
+        return { label, value: sum, visits, monthIdx: mIdx, title: `${MONTH_NAMES[mIdx]} ${viewYear}` };
+      });
     }
+
+    // Weekly mode: 12 weeks ending with the week of today (if viewing current year) or Dec 31 of viewYear
+    const anchor = (viewYear === today.getFullYear())
+      ? new Date(today.getFullYear(), today.getMonth(), today.getDate())
+      : new Date(viewYear, 11, 31);
+    const weekStart = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate() - anchor.getDay());
+    const pts = [];
+    for (let i = 11; i >= 0; i--) {
+      const s = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() - i * 7);
+      const e = new Date(s.getFullYear(), s.getMonth(), s.getDate() + 6);
+      let sum = 0, visits = 0;
+      for (let d = 0; d < 7; d++) {
+        const cur = new Date(s.getFullYear(), s.getMonth(), s.getDate() + d);
+        const st = getDayStats(dateKey(cur.getFullYear(), cur.getMonth(), cur.getDate()));
+        sum += st.rvu;
+        visits += st.visits;
+      }
+      pts.push({
+        label: `${s.getMonth() + 1}/${s.getDate()}`,
+        value: sum,
+        visits,
+        title: `${MONTH_SHORT[s.getMonth()]} ${s.getDate()} – ${MONTH_SHORT[e.getMonth()]} ${e.getDate()}`
+      });
+    }
+    return pts;
   }
-}
 
-function renderAddonToggles() {
-  const grid = document.getElementById('addon-toggles-grid');
-  const addons = state.schedule.filter(item => item.inBuilderAddon || (!item.isVisit && item.code !== 'G2212'));
+  function renderChart() {
+    const svg = document.getElementById("trendSvg");
+    const pts = getTrendPoints();
+    const W = 600, H = 205;
+    const padL = 44, padR = 16, padT = 22, padB = 34;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const baseY = padT + plotH;
 
-  grid.innerHTML = addons.map(item => {
-    const active = builderState.selectedAddons.has(item.code);
-    return `
-      <button onclick="toggleBuilderAddon('${item.code}')"
-        class="btn-pill p-2.5 text-left flex items-center justify-between gap-2 border ${
-          active
-            ? 'border-amber-400 bg-amber-500/15 text-amber-100'
-            : 'border-slate-700/90 bg-slate-900/65 text-slate-300 hover:border-slate-500'
-        }">
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <span class="text-xs font-extrabold ${active ? 'text-amber-400' : 'text-sky-400'}">${item.code}</span>
-            <span class="text-[11px] font-semibold truncate">${item.desc}</span>
-          </div>
-        </div>
-        <span class="text-xs font-extrabold shrink-0 px-2 py-0.5 rounded ${
-          active ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-amber-400'
-        }">+${Number(item.wrvu).toFixed(2)}</span>
-      </button>
+    const maxVal = Math.max(...pts.map(p => p.value), 0);
+    const niceMax = maxVal === 0 ? 10 : Math.ceil((maxVal * 1.15) / 10) * 10;
+
+    const coords = pts.map((p, idx) => {
+      const x = padL + (pts.length > 1 ? (idx / (pts.length - 1)) * plotW : plotW / 2);
+      const y = baseY - (maxVal === 0 ? 0 : (p.value / niceMax) * plotH);
+      return { ...p, x, y };
+    });
+
+    let markup = `
+      <defs>
+        <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.0"/>
+        </linearGradient>
+      </defs>
+      <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${baseY}" stroke="#64748b" stroke-width="1.2"/>
     `;
-  }).join('');
-}
 
-function renderBuilderPreview() {
-  const baseCode = getRecommendedBaseCode();
-  const baseItem = getCptItem(baseCode) || { code: baseCode, desc: 'Office Visit', wrvu: 0 };
-  const baseWrvu = Number(baseItem.wrvu) || 0;
+    if (maxVal > 0) {
+      [0.5, 1].forEach(frac => {
+        const gy = baseY - plotH * frac;
+        const valLbl = Math.round(niceMax * frac);
+        markup += `
+          <line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W - padR}" y2="${gy.toFixed(1)}" stroke="#26334a" stroke-dasharray="4 4" stroke-width="1"/>
+          <text x="${padL - 8}" y="${(gy + 4).toFixed(1)}" fill="#64748b" font-size="10" text-anchor="end">${valLbl}</text>
+        `;
+      });
+      const areaD = `M ${coords[0].x.toFixed(1)} ${baseY} ` +
+        coords.map(c => `L ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(" ") +
+        ` L ${coords[coords.length - 1].x.toFixed(1)} ${baseY} Z`;
+      markup += `<path d="${areaD}" fill="url(#areaGrad)"/>`;
+    }
 
-  document.getElementById('rec-cpt-code').textContent = baseCode;
-  document.getElementById('rec-cpt-desc').textContent = baseItem.desc;
-  document.getElementById('rec-cpt-wrvu').textContent = baseWrvu.toFixed(2);
+    const lineD = coords.map((c, i) => `${i === 0 ? "M" : "L"} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(" ");
+    markup += `<path d="${lineD}" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
 
-  const btn99211 = document.getElementById('btn-99211');
-  if (builderState.useNurse99211) {
-    btn99211.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-sky-500 text-slate-950';
-  } else {
-    btn99211.className = 'text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 hover:text-white';
-  }
-
-  // Time threshold hint
-  const isEst = builderState.patientType === 'est';
-  const hintMapEst = { '99211': '<10 min', '99212': '10–19 min', '99213': '20–29 min', '99214': '30–39 min', '99215': '40–54 min' };
-  const hintMapNew = { '99202': '15–29 min', '99203': '30–44 min', '99204': '45–59 min', '99205': '60–74 min' };
-  document.getElementById('time-threshold-hint').textContent =
-    `${isEst ? 'Est' : 'New'}: ${(isEst ? hintMapEst[baseCode] : hintMapNew[baseCode]) || ''} = ${baseCode}`;
-
-  // G2212 units
-  const g2212Rate = getWrvu('G2212');
-  document.getElementById('g2212-unit-wrvu').textContent = g2212Rate.toFixed(2);
-  document.getElementById('g2212-units').textContent = builderState.g2212Units;
-
-  // Sum total wRVU
-  let totalWrvu = baseWrvu;
-  const codeList = [baseCode];
-
-  if (builderState.g2212Units > 0) {
-    totalWrvu += builderState.g2212Units * g2212Rate;
-    codeList.push(`G2212×${builderState.g2212Units}`);
-  }
-
-  builderState.selectedAddons.forEach(code => {
-    totalWrvu += getWrvu(code);
-    codeList.push(code);
-  });
-
-  const estDollars = totalWrvu * state.cf;
-  document.getElementById('builder-total-wrvu').textContent = `${totalWrvu.toFixed(2)} wRVU`;
-  document.getElementById('builder-total-comp').textContent = `($${estDollars.toFixed(2)})`;
-  document.getElementById('builder-codes-summary').textContent = `CPT: ${codeList.join(' + ')}`;
-}
-
-function addBuiltVisitToSession() {
-  const baseCode = getRecommendedBaseCode();
-  const baseItem = getCptItem(baseCode);
-  let totalWrvu = getWrvu(baseCode);
-  const codes = [baseCode];
-
-  if (builderState.g2212Units > 0) {
-    totalWrvu += builderState.g2212Units * getWrvu('G2212');
-    codes.push(`G2212×${builderState.g2212Units}`);
-  }
-
-  builderState.selectedAddons.forEach(code => {
-    totalWrvu += getWrvu(code);
-    codes.push(code);
-  });
-
-  const entry = {
-    id: Date.now() + Math.random(),
-    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    codes,
-    desc: baseItem ? baseItem.desc : baseCode,
-    wrvu: Number(totalWrvu.toFixed(2))
-  };
-
-  state.encounterLog.unshift(entry);
-  saveState();
-  refreshAllUI();
-  showToast(`Added ${codes.join(' + ')} (${entry.wrvu.toFixed(2)} wRVU)`);
-}
-
-function deleteEncounter(id) {
-  state.encounterLog = state.encounterLog.filter(e => e.id !== id);
-  saveState();
-  refreshAllUI();
-}
-
-/**
- * ============================================================================
- * 5. QUICK CLINIC SESSION TALLY (TAB 2)
- * ============================================================================
- */
-function adjustTally(code, delta) {
-  const current = state.tallyCounts[code] || 0;
-  const next = Math.max(0, current + delta);
-  if (next === 0) {
-    delete state.tallyCounts[code];
-  } else {
-    state.tallyCounts[code] = next;
-  }
-  saveState();
-  refreshAllUI();
-}
-
-function renderQuickTallyGrid() {
-  const container = document.getElementById('quick-tally-groups');
-  const categories = ['Est E/M', 'New E/M', 'Prev Est', 'Prev New', 'AWV / TCM', 'Add-On'];
-
-  let tallyWrvuSum = 0;
-  Object.entries(state.tallyCounts).forEach(([code, count]) => {
-    tallyWrvuSum += count * getWrvu(code);
-  });
-  document.getElementById('tally-tab-wrvu').textContent = tallyWrvuSum.toFixed(2);
-
-  container.innerHTML = categories.map(cat => {
-    const items = state.schedule.filter(i => i.category === cat && i.inTally !== false);
-    if (items.length === 0) return '';
-
-    const rowsHtml = items.map(item => {
-      const count = state.tallyCounts[item.code] || 0;
-      const subtotal = count * Number(item.wrvu);
-      return `
-        <div class="subcard p-2.5 flex items-center justify-between gap-2 ${count > 0 ? 'border-sky-400/50 bg-sky-950/20' : ''}">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="text-sm font-extrabold ${count > 0 ? 'text-sky-400' : 'text-slate-200'}">${item.code}</span>
-              <span class="text-xs font-bold text-amber-400">${Number(item.wrvu).toFixed(2)} wRVU</span>
-              ${count > 0 ? `<span class="text-[11px] font-bold text-emerald-400">(= ${subtotal.toFixed(2)})</span>` : ''}
-            </div>
-            <div class="text-xs text-slate-400 truncate">${item.desc}</div>
-          </div>
-
-          <div class="flex items-center gap-2 shrink-0">
-            <button onclick="adjustTally('${item.code}', -1)"
-              class="btn-pill w-9 h-9 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-extrabold text-base">
-              −
-            </button>
-            <span class="w-7 text-center font-extrabold text-base ${count > 0 ? 'text-white' : 'text-slate-500'}">${count}</span>
-            <button onclick="adjustTally('${item.code}', 1)"
-              class="btn-pill w-9 h-9 bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-300 font-extrabold text-base">
-              +
-            </button>
-          </div>
-        </div>
+    coords.forEach((c, idx) => {
+      const showDot = maxVal > 0 || trendMode === "monthly";
+      const isSelected = (trendMode === "monthly" && c.monthIdx === viewMonth);
+      markup += `
+        <text x="${c.x.toFixed(1)}" y="${baseY + 20}" fill="${isSelected ? "#e2e8f0" : "#94a3b8"}" font-size="10.5" font-weight="${isSelected ? "800" : "500"}" text-anchor="middle">${c.label}</text>
       `;
-    }).join('');
+      if (showDot) {
+        markup += `
+          <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isSelected ? 4.5 : 3}" fill="#2dd4bf" opacity="${maxVal === 0 ? 0.45 : 1}"/>
+          <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="15" fill="transparent" style="cursor:pointer" data-idx="${idx}"/>
+        `;
+      }
+    });
 
-    return `
-      <div>
-        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">${cat}</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          ${rowsHtml}
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
-/**
- * ============================================================================
- * 6. EDITABLE CPT TABLE & ANNUAL PROJECTION (TAB 3)
- * ============================================================================
- */
-function updateCptWrvuValue(code, newVal) {
-  const item = getCptItem(code);
-  if (!item) return;
-  const parsed = parseFloat(newVal);
-  if (!isNaN(parsed) && parsed >= 0) {
-    item.wrvu = Number(parsed.toFixed(2));
-    // Recompute logged encounter wRVUs dynamically if needed
-    saveState();
-    refreshAllUI();
-    showToast(`Updated ${code} to ${item.wrvu.toFixed(2)} wRVU`);
-  }
-}
-
-function addCustomCptCode() {
-  const codeInput = document.getElementById('custom-cpt-code');
-  const descInput = document.getElementById('custom-cpt-desc');
-  const wrvuInput = document.getElementById('custom-cpt-wrvu');
-
-  const code = codeInput.value.trim().toUpperCase();
-  const desc = descInput.value.trim();
-  const wrvu = parseFloat(wrvuInput.value);
-
-  if (!code || !desc || isNaN(wrvu) || wrvu < 0) {
-    showToast('Please enter a valid CPT code, description, and wRVU', '⚠️');
-    return;
-  }
-
-  const existing = getCptItem(code);
-  if (existing) {
-    existing.desc = desc;
-    existing.wrvu = Number(wrvu.toFixed(2));
-  } else {
-    state.schedule.unshift({
-      code,
-      category: 'Add-On',
-      desc,
-      wrvu: Number(wrvu.toFixed(2)),
-      isVisit: false,
-      inTally: true,
-      inBuilderAddon: true,
-      isCustom: true
+    svg.innerHTML = markup;
+    svg.querySelectorAll("circle[data-idx]").forEach(hit => {
+      hit.addEventListener("click", () => {
+        const c = coords[parseInt(hit.dataset.idx, 10)];
+        document.getElementById("chartCaption").textContent = `${c.title}: ${c.value.toFixed(2)} wRVU (${c.visits} encounters)`;
+        if (trendMode === "monthly" && typeof c.monthIdx === "number" && c.monthIdx !== viewMonth) {
+          viewMonth = c.monthIdx;
+          renderAll();
+        }
+      });
     });
   }
 
-  codeInput.value = '';
-  descInput.value = '';
-  wrvuInput.value = '';
+  function renderKpis() {
+    const prefix = `${viewYear}-${String(viewMonth + 1).padStart(2, "0")}-`;
+    let totalRvu = 0, totalVisits = 0, activeDays = 0;
 
-  saveState();
-  refreshAllUI();
-  showToast(`Saved ${code} (${wrvu.toFixed(2)} wRVU)`);
-}
+    Object.keys(logs).forEach(k => {
+      if (k.startsWith(prefix)) {
+        const st = getDayStats(k);
+        if (st.hasData) {
+          totalRvu += st.rvu;
+          totalVisits += st.visits;
+          activeDays++;
+        }
+      }
+    });
 
-function removeCustomCpt(code) {
-  state.schedule = state.schedule.filter(i => i.code !== code);
-  delete state.tallyCounts[code];
-  builderState.selectedAddons.delete(code);
-  saveState();
-  refreshAllUI();
-}
+    const dailyAvg = activeDays > 0 ? totalRvu / activeDays : 0;
+    const perEnc = totalVisits > 0 ? totalRvu / totalVisits : 0;
+    const estComp = totalRvu * cfRate;
 
-function restoreDefaultSchedule() {
-  state.schedule = JSON.parse(JSON.stringify(DEFAULT_CPT_SCHEDULE));
-  saveState();
-  refreshAllUI();
-  showToast('Restored default CMS MPFS wRVUs');
-}
-
-function renderEditableCptTable() {
-  const tbody = document.getElementById('editable-cpt-tbody');
-  tbody.innerHTML = state.schedule.map(item => `
-    <tr class="hover:bg-slate-800/50">
-      <td class="py-2 px-3 font-extrabold text-sky-400 whitespace-nowrap">${item.code}</td>
-      <td class="py-2 px-3 text-slate-400 whitespace-nowrap">${item.category}</td>
-      <td class="py-2 px-3 text-slate-200">${item.desc}</td>
-      <td class="py-2 px-3 text-right">
-        <input type="number" step="0.01" min="0" value="${Number(item.wrvu).toFixed(2)}"
-          onchange="updateCptWrvuValue('${item.code}', this.value)"
-          class="w-20 text-right bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-lg px-2 py-1 font-bold text-amber-400 focus:outline-none">
-      </td>
-      <td class="py-2 px-2 text-center">
-        ${item.isCustom ? `<button onclick="removeCustomCpt('${item.code}')" class="text-rose-400 hover:text-rose-300 font-bold px-1.5">✕</button>` : ''}
-      </td>
-    </tr>
-  `).join('');
-}
-
-function renderAnnualProjection() {
-  const dailyInput = document.getElementById('proj-daily-wrvu');
-  const daysInput = document.getElementById('proj-days-week');
-  const weeksInput = document.getElementById('proj-weeks-year');
-
-  const daily = Math.max(0, parseFloat(dailyInput.value) || 0);
-  const days = Math.max(0, parseFloat(daysInput.value) || 0);
-  const weeks = Math.max(0, parseFloat(weeksInput.value) || 0);
-
-  state.projection = { dailyWrvu: daily, daysPerWeek: days, weeksPerYear: weeks };
-  saveState();
-
-  const totalClinicDays = days * weeks;
-  const annualWrvu = daily * totalClinicDays;
-  const annualComp = annualWrvu * state.cf;
-
-  document.getElementById('proj-annual-wrvu').textContent = annualWrvu.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  document.getElementById('proj-total-days').textContent = `${totalClinicDays.toFixed(0)} clinic days/yr`;
-  document.getElementById('proj-annual-comp').textContent = '$' + Math.round(annualComp).toLocaleString();
-  document.getElementById('proj-cf-note').textContent = `@ $${state.cf.toFixed(2)} / wRVU`;
-}
-
-function syncSessionToProjection() {
-  const totals = computeCombinedTotals();
-  document.getElementById('proj-daily-wrvu').value = totals.totalWrvu.toFixed(2);
-  renderAnnualProjection();
-  showToast('Synced current session wRVUs to projection');
-}
-
-/**
- * ============================================================================
- * 7. GLOBAL SUMMARY BAR, ENCOUNTER LOG & UTILITIES
- * ============================================================================
- */
-function computeCombinedTotals() {
-  // 1. Visits & wRVUs from Encounter Log (Tab 1)
-  let logVisits = state.encounterLog.length;
-  let logWrvu = state.encounterLog.reduce((sum, entry) => sum + (Number(entry.wrvu) || 0), 0);
-
-  // 2. Visits & wRVUs from Quick Tally (Tab 2)
-  // Note: Add-on codes (like G2211) increase wRVUs without inflating patient encounter count!
-  let tallyVisits = 0;
-  let tallyWrvu = 0;
-
-  Object.entries(state.tallyCounts).forEach(([code, count]) => {
-    const item = getCptItem(code);
-    if (!item) return;
-    tallyWrvu += count * (Number(item.wrvu) || 0);
-    if (item.isVisit !== false) {
-      tallyVisits += count;
-    }
-  });
-
-  const totalVisits = logVisits + tallyVisits;
-  const totalWrvu = logWrvu + tallyWrvu;
-  const estComp = totalWrvu * state.cf;
-  const avgWrvu = totalVisits > 0 ? totalWrvu / totalVisits : 0;
-
-  return { totalVisits, totalWrvu, estComp, avgWrvu };
-}
-
-function renderSummaryBar() {
-  const { totalVisits, totalWrvu, estComp, avgWrvu } = computeCombinedTotals();
-
-  document.getElementById('stat-visits').textContent = totalVisits;
-  document.getElementById('stat-wrvu').textContent = totalWrvu.toFixed(2);
-  document.getElementById('stat-comp').textContent = '$' + estComp.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-  document.getElementById('stat-avg').textContent = avgWrvu.toFixed(2);
-  document.getElementById('sync-session-val').textContent = totalWrvu.toFixed(2);
-}
-
-function renderEncounterLog() {
-  const container = document.getElementById('encounter-log-list');
-  const badge = document.getElementById('log-count-badge');
-  badge.textContent = `${state.encounterLog.length} logged`;
-
-  if (state.encounterLog.length === 0) {
-    container.innerHTML = `
-      <div class="subcard p-5 text-center text-xs text-slate-400">
-        No individual encounters logged yet. Use the <strong class="text-slate-300">Visit Builder</strong> above to build and log complex visits with add-on modifiers.
-      </div>
-    `;
-    return;
+    document.getElementById("monthTotalLabel").textContent = `${MONTH_NAMES[viewMonth].toUpperCase()} TOTAL`;
+    document.getElementById("monthTotalVal").textContent = totalRvu.toFixed(2);
+    document.getElementById("monthCompSub").textContent = `$${Math.round(estComp).toLocaleString()} est. at $${cfRate}/wRVU`;
+    document.getElementById("monthEncVal").textContent = totalVisits;
+    document.getElementById("monthDaysSub").textContent = `${activeDays} clinic ${activeDays === 1 ? "day" : "days"} logged`;
+    document.getElementById("monthAvgVal").textContent = dailyAvg.toFixed(2);
+    document.getElementById("avgPerEncSub").textContent = `${perEnc.toFixed(2)} wRVU/encounter`;
   }
 
-  container.innerHTML = state.encounterLog.map((entry, idx) => `
-    <div class="subcard p-3 flex items-center justify-between gap-3">
-      <div class="min-w-0">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-xs font-bold text-slate-500">#${state.encounterLog.length - idx}</span>
-          ${entry.codes.map((c, i) => `
-            <span class="text-xs font-extrabold px-2 py-0.5 rounded ${
-              i === 0 ? 'bg-sky-500/20 text-sky-300 border border-sky-400/30' : 'bg-amber-500/20 text-amber-300 border border-amber-400/30'
-            }">${c}</span>
-          `).join('')}
-          <span class="text-[11px] text-slate-500 ml-1">${entry.time || ''}</span>
-        </div>
-        <div class="text-xs text-slate-400 truncate mt-1">${entry.desc}</div>
-      </div>
+  function renderCalendar() {
+    document.getElementById("monthHeading").textContent = `${MONTH_NAMES[viewMonth]} ${viewYear}`;
+    const grid = document.getElementById("calDays");
+    const firstDow = new Date(viewYear, viewMonth, 1).getDay();
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    const totalCells = Math.ceil((firstDow + daysInMonth) / 7) * 7;
+    const todayStr = dateKey(today.getFullYear(), today.getMonth(), today.getDate());
 
-      <div class="flex items-center gap-3 shrink-0">
-        <div class="text-right">
-          <div class="text-sm font-extrabold text-emerald-400">${Number(entry.wrvu).toFixed(2)}</div>
-          <div class="text-[10px] text-slate-400">$${(Number(entry.wrvu) * state.cf).toFixed(2)}</div>
-        </div>
-        <button onclick="deleteEncounter(${entry.id})" title="Delete Encounter"
-          class="btn-pill w-8 h-8 bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-700 font-bold text-xs">
-          ✕
+    let html = "";
+    for (let i = 0; i < totalCells; i++) {
+      const dayNum = i - firstDow + 1;
+      if (dayNum < 1 || dayNum > daysInMonth) {
+        html += `<div class="day-cell empty"></div>`;
+        continue;
+      }
+      const key = dateKey(viewYear, viewMonth, dayNum);
+      const st = getDayStats(key);
+      const isToday = key === todayStr;
+      let heat = "";
+      if (st.rvu >= 25) heat = "has-data-high";
+      else if (st.rvu >= 12) heat = "has-data-mid";
+      else if (st.hasData) heat = "has-data-low";
+
+      html += `
+        <button type="button" class="day-cell ${isToday ? "today" : ""} ${heat}" data-key="${key}">
+          <span class="day-num">${dayNum}</span>
+          ${st.hasData ? `
+            <span class="day-stats">
+              <span class="day-rvu">${st.rvu.toFixed(1)}</span>
+              <span class="day-enc">${st.visits}v</span>
+            </span>
+          ` : ""}
         </button>
-      </div>
-    </div>
-  `).join('');
-}
-
-function updateConversionFactor(val) {
-  const parsed = parseFloat(val);
-  if (!isNaN(parsed) && parsed >= 0) {
-    state.cf = Number(parsed.toFixed(2));
-    saveState();
-    refreshAllUI();
+      `;
+    }
+    grid.innerHTML = html;
+    grid.querySelectorAll("button[data-key]").forEach(btn => {
+      btn.addEventListener("click", () => openDayModal(btn.dataset.key));
+    });
   }
-}
 
-function switchTab(tabName) {
-  ['builder', 'tally', 'schedule'].forEach(t => {
-    document.getElementById(`panel-${t}`).classList.toggle('active', t === tabName);
-    const btn = document.getElementById(`tab-btn-${t}`);
-    if (t === tabName) {
-      btn.className = 'btn-pill py-2.5 px-2 text-xs sm:text-sm font-bold bg-sky-500 text-slate-950 shadow';
-    } else {
-      btn.className = 'btn-pill py-2.5 px-2 text-xs sm:text-sm font-bold text-slate-400 hover:text-slate-200';
+  function renderAll() {
+    renderGoal();
+    renderChart();
+    renderKpis();
+    renderCalendar();
+  }
+
+  /* Day Logger Modal */
+  function openDayModal(key) {
+    selectedDateKey = key;
+    const dObj = parseDateKey(key);
+    const weekday = dObj.toLocaleDateString("en-US", { weekday: "short" });
+    document.getElementById("daySheetTitle").textContent = `${weekday}, ${MONTH_NAMES[dObj.getMonth()]} ${dObj.getDate()}, ${dObj.getFullYear()}`;
+    renderDayModal();
+    document.getElementById("dayOverlay").classList.add("open");
+  }
+
+  function renderDayModal() {
+    if (!selectedDateKey) return;
+    const entry = logs[selectedDateKey] || { counts: {}, manualVisits: 0, manualRvu: 0, note: "" };
+    const st = getDayStats(selectedDateKey);
+    document.getElementById("daySheetSummary").textContent = `${st.visits} ${st.visits === 1 ? "encounter" : "encounters"} • ${st.rvu.toFixed(2)} wRVU`;
+
+    const cptPane = document.getElementById("paneCpt");
+    let currentGroup = "";
+    let markup = "";
+    BASE_CODES.forEach(item => {
+      if (item.group !== currentGroup) {
+        currentGroup = item.group;
+        markup += `<div class="code-group-lbl">${currentGroup}</div>`;
+      }
+      const qty = parseInt((entry.counts && entry.counts[item.code]) || 0, 10) || 0;
+      const w = getWeight(item.code);
+      markup += `
+        <div class="code-row ${qty > 0 ? "active" : ""}">
+          <div class="code-meta">
+            <div class="code-top">
+              <span class="cpt-id">${item.code}</span>
+              <span class="rvu-chip">${w.toFixed(2)} wRVU</span>
+            </div>
+            <div class="code-desc">${item.desc}</div>
+          </div>
+          <div class="stepper">
+            <button type="button" class="step-btn" data-code="${item.code}" data-delta="-1">−</button>
+            <span class="step-count">${qty}</span>
+            <button type="button" class="step-btn plus" data-code="${item.code}" data-delta="1">+</button>
+          </div>
+        </div>
+      `;
+    });
+    cptPane.innerHTML = markup;
+    cptPane.querySelectorAll("button[data-code]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const entryObj = ensureEntry(selectedDateKey);
+        const code = btn.dataset.code;
+        const delta = parseInt(btn.dataset.delta, 10);
+        const next = Math.max(0, (parseInt(entryObj.counts[code] || 0, 10) || 0) + delta);
+        if (next === 0) delete entryObj.counts[code];
+        else entryObj.counts[code] = next;
+        pruneEmptyEntry(selectedDateKey);
+        saveLogs();
+        renderDayModal();
+        renderAll();
+      });
+    });
+
+    document.getElementById("manualVisitsInput").value = entry.manualVisits ? entry.manualVisits : "";
+    document.getElementById("manualRvuInput").value = entry.manualRvu ? entry.manualRvu : "";
+    document.getElementById("dayNoteInput").value = entry.note || "";
+  }
+
+  function syncManualInputs() {
+    if (!selectedDateKey) return;
+    const mv = Math.max(0, parseInt(document.getElementById("manualVisitsInput").value || "0", 10) || 0);
+    const mr = Math.max(0, parseFloat(document.getElementById("manualRvuInput").value || "0") || 0);
+    const note = document.getElementById("dayNoteInput").value;
+    const entryObj = ensureEntry(selectedDateKey);
+    entryObj.manualVisits = mv;
+    entryObj.manualRvu = mr;
+    entryObj.note = note;
+    pruneEmptyEntry(selectedDateKey);
+    saveLogs();
+    const st = getDayStats(selectedDateKey);
+    document.getElementById("daySheetSummary").textContent = `${st.visits} ${st.visits === 1 ? "encounter" : "encounters"} • ${st.rvu.toFixed(2)} wRVU`;
+    renderAll();
+  }
+
+  /* Settings Modal */
+  function renderSettingsWeights() {
+    const grid = document.getElementById("weightGrid");
+    grid.innerHTML = BASE_CODES.map(item => `
+      <label class="weight-item">
+        <span>${item.code}</span>
+        <input type="number" step="0.01" min="0" value="${getWeight(item.code).toFixed(2)}" data-wcode="${item.code}">
+      </label>
+    `).join("");
+    grid.querySelectorAll("input[data-wcode]").forEach(inp => {
+      inp.addEventListener("change", () => {
+        const val = parseFloat(inp.value);
+        if (Number.isFinite(val) && val >= 0) {
+          customWeights[inp.dataset.wcode] = val;
+          localStorage.setItem(STORE_WEIGHTS, JSON.stringify(customWeights));
+          renderAll();
+        }
+      });
+    });
+  }
+
+  function downloadFile(filename, content, type) {
+    const blob = new Blob([content], { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  /* Event Bindings */
+  document.getElementById("goalDisplayBtn").addEventListener("click", () => {
+    document.getElementById("goalDisplayBtn").classList.add("hidden");
+    document.getElementById("goalEditRow").classList.add("open");
+    const inp = document.getElementById("goalInput");
+    inp.value = getGoal(viewYear);
+    inp.focus();
+    inp.select();
+  });
+
+  function saveGoalEdit() {
+    const val = parseInt(document.getElementById("goalInput").value, 10);
+    if (Number.isFinite(val) && val > 0) {
+      goals[String(viewYear)] = val;
+      localStorage.setItem(STORE_GOALS, JSON.stringify(goals));
+    }
+    document.getElementById("goalEditRow").classList.remove("open");
+    document.getElementById("goalDisplayBtn").classList.remove("hidden");
+    renderGoal();
+  }
+
+  document.getElementById("goalSaveBtn").addEventListener("click", saveGoalEdit);
+  document.getElementById("goalInput").addEventListener("keydown", e => {
+    if (e.key === "Enter") saveGoalEdit();
+    if (e.key === "Escape") {
+      document.getElementById("goalEditRow").classList.remove("open");
+      document.getElementById("goalDisplayBtn").classList.remove("hidden");
     }
   });
-}
 
-function copySummary() {
-  const { totalVisits, totalWrvu, estComp, avgWrvu } = computeCombinedTotals();
-  const dateStr = new Date().toLocaleDateString();
+  document.getElementById("trendWeeklyBtn").addEventListener("click", () => {
+    trendMode = "weekly";
+    document.getElementById("trendWeeklyBtn").classList.add("active");
+    document.getElementById("trendMonthlyBtn").classList.remove("active");
+    document.getElementById("chartCaption").textContent = "Rolling 12-week trend • Tap a point for details";
+    renderChart();
+  });
 
-  const tallyLines = Object.entries(state.tallyCounts)
-    .map(([code, count]) => `  - ${code} × ${count} (${(count * getWrvu(code)).toFixed(2)} wRVU)`)
-    .join('\n');
+  document.getElementById("trendMonthlyBtn").addEventListener("click", () => {
+    trendMode = "monthly";
+    document.getElementById("trendMonthlyBtn").classList.add("active");
+    document.getElementById("trendWeeklyBtn").classList.remove("active");
+    document.getElementById("chartCaption").textContent = "Tap any point on the chart to inspect or jump to that month";
+    renderChart();
+  });
 
-  const logLines = state.encounterLog
-    .map((e, i) => `  ${i + 1}. ${e.codes.join(' + ')} = ${Number(e.wrvu).toFixed(2)} wRVU`)
-    .join('\n');
+  document.getElementById("prevMonthBtn").addEventListener("click", () => {
+    viewMonth--;
+    if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+    renderAll();
+  });
+  document.getElementById("nextMonthBtn").addEventListener("click", () => {
+    viewMonth++;
+    if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+    renderAll();
+  });
+  document.getElementById("monthHeading").addEventListener("click", () => {
+    viewYear = today.getFullYear();
+    viewMonth = today.getMonth();
+    renderAll();
+  });
 
-  const summaryText = [
-    `ChetMed Outpatient wRVU Summary (${dateStr})`,
-    `----------------------------------------`,
-    `Total Encounters: ${totalVisits}`,
-    `Total wRVUs:      ${totalWrvu.toFixed(2)}`,
-    `Avg wRVU / Visit: ${avgWrvu.toFixed(2)}`,
-    `Conversion Rate:  $${state.cf.toFixed(2)} / wRVU`,
-    `Est. Productivity: $${estComp.toFixed(2)}`,
-    tallyLines ? `\nQuick Tally Breakdown:\n${tallyLines}` : '',
-    logLines ? `\nLogged Visits:\n${logLines}` : ''
-  ].filter(Boolean).join('\n');
+  document.getElementById("logTodayBtn").addEventListener("click", () => {
+    viewYear = today.getFullYear();
+    viewMonth = today.getMonth();
+    renderAll();
+    openDayModal(dateKey(today.getFullYear(), today.getMonth(), today.getDate()));
+  });
 
-  const tempArea = document.createElement('textarea');
-  tempArea.value = summaryText;
-  document.body.appendChild(tempArea);
-  tempArea.select();
-  document.execCommand('copy');
-  document.body.removeChild(tempArea);
+  document.getElementById("tabCptBtn").addEventListener("click", () => {
+    document.getElementById("tabCptBtn").classList.add("active");
+    document.getElementById("tabManualBtn").classList.remove("active");
+    document.getElementById("paneCpt").classList.remove("hidden");
+    document.getElementById("paneManual").classList.add("hidden");
+  });
+  document.getElementById("tabManualBtn").addEventListener("click", () => {
+    document.getElementById("tabManualBtn").classList.add("active");
+    document.getElementById("tabCptBtn").classList.remove("active");
+    document.getElementById("paneManual").classList.remove("hidden");
+    document.getElementById("paneCpt").classList.add("hidden");
+  });
 
-  showToast('Session wRVU summary copied to clipboard!');
-}
+  document.getElementById("manualVisitsInput").addEventListener("input", syncManualInputs);
+  document.getElementById("manualRvuInput").addEventListener("input", syncManualInputs);
+  document.getElementById("dayNoteInput").addEventListener("input", syncManualInputs);
 
-function openResetModal() {
-  document.getElementById('reset-modal').classList.remove('hidden');
-}
+  document.getElementById("clearDayBtn").addEventListener("click", () => {
+    if (!selectedDateKey) return;
+    if (!confirm(`Clear all logged encounters for ${selectedDateKey}?`)) return;
+    delete logs[selectedDateKey];
+    saveLogs();
+    renderDayModal();
+    renderAll();
+  });
 
-function closeResetModal() {
-  document.getElementById('reset-modal').classList.add('hidden');
-}
+  function closeDayModal() {
+    document.getElementById("dayOverlay").classList.remove("open");
+    selectedDateKey = null;
+  }
+  document.getElementById("closeDayBtn").addEventListener("click", closeDayModal);
+  document.getElementById("doneDayBtn").addEventListener("click", closeDayModal);
+  document.getElementById("dayOverlay").addEventListener("click", e => {
+    if (e.target.id === "dayOverlay") closeDayModal();
+  });
 
-function confirmResetSession() {
-  state.tallyCounts = {};
-  state.encounterLog = [];
-  saveState();
-  closeResetModal();
-  refreshAllUI();
-  showToast('Session tally and encounter log reset', '🗑️');
-}
+  /* Settings Bindings */
+  document.getElementById("settingsBtn").addEventListener("click", () => {
+    document.getElementById("cfInput").value = cfRate;
+    renderSettingsWeights();
+    document.getElementById("settingsOverlay").classList.add("open");
+  });
+  function closeSettings() {
+    document.getElementById("settingsOverlay").classList.remove("open");
+  }
+  document.getElementById("closeSettingsBtn").addEventListener("click", closeSettings);
+  document.getElementById("doneSettingsBtn").addEventListener("click", closeSettings);
+  document.getElementById("settingsOverlay").addEventListener("click", e => {
+    if (e.target.id === "settingsOverlay") closeSettings();
+  });
 
-let toastTimer = null;
-function showToast(msg, icon = '✅') {
-  const toast = document.getElementById('toast');
-  document.getElementById('toast-msg').textContent = msg;
-  document.getElementById('toast-icon').textContent = icon;
-  toast.style.opacity = '1';
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    toast.style.opacity = '0';
-  }, 2400);
-}
+  document.getElementById("cfInput").addEventListener("input", () => {
+    const val = parseFloat(document.getElementById("cfInput").value);
+    if (Number.isFinite(val) && val >= 0) {
+      cfRate = val;
+      localStorage.setItem(STORE_CF, String(cfRate));
+      renderKpis();
+    }
+  });
 
-function refreshAllUI() {
-  document.getElementById('cf-input').value = state.cf.toFixed(2);
-  document.getElementById('proj-daily-wrvu').value = state.projection.dailyWrvu;
-  document.getElementById('proj-days-week').value = state.projection.daysPerWeek;
-  document.getElementById('proj-weeks-year').value = state.projection.weeksPerYear;
+  document.getElementById("exportCsvBtn").addEventListener("click", () => {
+    const rows = ["Date,Encounters,Total_wRVU,Est_Comp,CPT_Breakdown,Note"];
+    Object.keys(logs).sort().forEach(k => {
+      const e = logs[k];
+      const st = getDayStats(k);
+      const breakdown = Object.entries(e.counts || {})
+        .filter(([, q]) => q > 0)
+        .map(([c, q]) => `${c}x${q}`)
+        .join(" ");
+      const safeNote = (e.note || "").replace(/"/g, '""');
+      rows.push(`${k},${st.visits},${st.rvu.toFixed(2)},${(st.rvu * cfRate).toFixed(2)},"${breakdown}","${safeNote}"`);
+    });
+    downloadFile(`chetmed-wrvu-${viewYear}.csv`, rows.join("\n"), "text/csv;charset=utf-8");
+  });
 
-  renderSummaryBar();
-  renderAddonToggles();
-  renderBuilderPreview();
-  renderQuickTallyGrid();
-  renderEditableCptTable();
-  renderAnnualProjection();
-  renderEncounterLog();
-}
+  document.getElementById("exportJsonBtn").addEventListener("click", () => {
+    const payload = { version: 2, exportedAt: new Date().toISOString(), cfRate, goals, customWeights, logs };
+    downloadFile(`chetmed-wrvu-backup.json`, JSON.stringify(payload, null, 2), "application/json");
+  });
 
-/**
- * ============================================================================
- * 8. BOOTSTRAP ON LOAD
- * ============================================================================
- */
-window.onload = function () {
-  loadState();
-  refreshAllUI();
-};
+  document.getElementById("importJsonBtn").addEventListener("click", () => {
+    document.getElementById("importFileInput").click();
+  });
+
+  document.getElementById("importFileInput").addEventListener("change", e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (data.logs && typeof data.logs === "object") logs = data.logs;
+        if (data.goals && typeof data.goals === "object") goals = data.goals;
+        if (data.customWeights && typeof data.customWeights === "object") customWeights = data.customWeights;
+        if (Number.isFinite(data.cfRate) && data.cfRate >= 0) cfRate = data.cfRate;
+        saveLogs();
+        localStorage.setItem(STORE_GOALS, JSON.stringify(goals));
+        localStorage.setItem(STORE_WEIGHTS, JSON.stringify(customWeights));
+        localStorage.setItem(STORE_CF, String(cfRate));
+        document.getElementById("cfInput").value = cfRate;
+        renderSettingsWeights();
+        renderAll();
+        alert("Backup restored successfully!");
+      } catch {
+        alert("Invalid backup JSON file.");
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById("resetWeightsBtn").addEventListener("click", () => {
+    if (!confirm("Reset all CPT wRVU values back to defaults?")) return;
+    customWeights = {};
+    localStorage.removeItem(STORE_WEIGHTS);
+    renderSettingsWeights();
+    renderAll();
+  });
+
+  document.getElementById("wipeAllBtn").addEventListener("click", () => {
+    if (!confirm("Delete ALL logged wRVU days on this device? Consider exporting a backup first.")) return;
+    logs = {};
+    saveLogs();
+    renderAll();
+  });
+
+  renderAll();
+})();
 </script>
 </body>
 </html>
