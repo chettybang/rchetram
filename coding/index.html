@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#070b14">
+  <title>Quick Coding &amp; Bundles | ChetMed</title>
+  <meta name="description" content="Offline-ready outpatient CPT/HCPCS quick lookup, CY 2026 CMS wRVU reference, and customizable encounter coding bundles.">
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #151e2e;
+      --card-elevated: #1c273b;
+      --card-border: #26334a;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #38bdf8;
+      --indigo: #818cf8;
+      --indigo-bg: rgba(99, 102, 241, 0.16);
+      --indigo-border: rgba(129, 140, 248, 0.35);
+      --teal: #2dd4bf;
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.12);
+      --amber-border: rgba(251, 191, 36, 0.35);
+      --rose: #fb7185;
+      --rose-bg: rgba(251, 113, 133, 0.14);
+      --radius: 16px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      min-height: 100vh;
+      padding: 16px 14px calc(120px + env(safe-area-inset-bottom));
+    }
+
+    button, input, textarea { font-family: inherit; }
+    button { touch-action: manipulation; }
+
+    .container {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .back-link {
+      text-decoration: none;
+      color: var(--accent);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .header-pill {
+      text-decoration: none;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .header-pill:hover { border-color: var(--teal); color: var(--teal); }
+
+    /* Top Bundle Section */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #cbd5e1;
+    }
+    .section-count {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bundle-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .new-bundle-btn {
+      border: 1px solid #3c4b66;
+      background: #273247;
+      color: #f8fafc;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .new-bundle-btn:hover { background: #31405b; border-color: var(--accent); }
+    .new-bundle-btn:active { transform: scale(0.97); }
+
+    .bundle-chip {
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: #f1f5f9;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      max-width: 100%;
+    }
+    .bundle-chip:hover { border-color: var(--accent); }
+    .bundle-chip.active {
+      background: var(--indigo-bg);
+      border-color: var(--indigo-border);
+      color: #e0e7ff;
+    }
+    .bundle-rvu {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--teal);
+      font-variant-numeric: tabular-nums;
+    }
+    .bundle-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Bundle Preview Drawer (inline when tapped) */
+    .bundle-preview {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--indigo-border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    .bundle-preview.open { display: block; }
+    .bp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .bp-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .bp-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .bp-total {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--teal);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .bp-codes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .bp-code-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+      color: #e2e8f0;
+      padding: 4px 8px;
+      border-radius: 7px;
+    }
+    .bp-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .mini-btn {
+      border: 1px solid var(--card-border);
+      background: var(--bg);
+      color: #e2e8f0;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .mini-btn.teal {
+      background: rgba(45, 212, 191, 0.14);
+      border-color: rgba(45, 212, 191, 0.45);
+      color: var(--teal);
+    }
+    .mini-btn.indigo {
+      background: var(--indigo-bg);
+      border-color: var(--indigo-border);
+      color: var(--indigo);
+    }
+    .mini-btn.danger {
+      background: var(--rose-bg);
+      border-color: rgba(251, 113, 133, 0.35);
+      color: var(--rose);
+    }
+
+    /* Search Bar */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 16px;
+    }
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      padding: 13px 40px 13px 42px;
+      border-radius: 14px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: #ffffff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .search-input::placeholder { color: var(--text-muted); }
+    .search-input:focus { border-color: var(--accent); }
+    .search-clear {
+      display: none;
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: #273247;
+      color: #e2e8f0;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .search-clear.visible { display: flex; align-items: center; justify-content: center; }
+
+    /* Category Accordions */
+    .cat-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    }
+    .cat-header {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .cat-header:hover { background: rgba(255, 255, 255, 0.02); }
+    .cat-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .cat-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+    /* Pill color palettes matching screenshot */
+    .pill-em       { background: #0f4c4c; border-color: #2dd4bf; color: #ccfbf1; }
+    .pill-prev     { background: #144a2a; border-color: #4ade80; color: #dcfce7; }
+    .pill-proc     { background: #4c1d95; border-color: #c084fc; color: #f3e8ff; }
+    .pill-care     { background: #1e3a8a; border-color: #60a5fa; color: #dbeafe; }
+    .pill-tcm      { background: #6c2d12; border-color: #fb923c; color: #ffedd5; }
+    .pill-screen   { background: #5c4308; border-color: #facc15; color: #fef9c3; }
+    .pill-acp      { background: #701a38; border-color: #fb7185; color: #ffe4e6; }
+
+    .cat-count {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .chevron {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    .cat-card.open .chevron { transform: rotate(180deg); }
+
+    .cat-body {
+      display: none;
+      border-top: 1px solid var(--card-border);
+      padding: 10px 12px 12px;
+      background: #101725;
+    }
+    .cat-card.open .cat-body { display: block; }
+
+    /* Code Row Cards */
+    .code-item {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .code-item:last-child { margin-bottom: 0; }
+    .code-item.selected {
+      border-color: var(--teal);
+      background: rgba(45, 212, 191, 0.06);
+    }
+    .code-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .code-badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .code-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .rvu-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--teal);
+      background: rgba(45, 212, 191, 0.14);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .flag-badge {
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+      letter-spacing: 0.02em;
+    }
+    .flag-warn {
+      color: #fde68a;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+    }
+    .flag-new {
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .code-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-top: 3px;
+    }
+    .code-meta {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      line-height: 1.42;
+    }
+    .code-meta strong { color: #cbd5e1; }
+    .code-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .act-btn {
+      border: 1px solid var(--card-border);
+      background: var(--bg);
+      color: #e2e8f0;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .act-btn.add.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #070b14;
+    }
+    .act-btn:hover { border-color: var(--accent); }
+
+    /* Empty Search State */
+    .empty-msg {
+      display: none;
+      text-align: center;
+      padding: 28px 16px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+    .empty-msg.visible { display: block; }
+
+    /* Footer Utilities */
+    .util-footer {
+      margin-top: 20px;
+      padding: 14px 16px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .util-note {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .util-note strong { color: #e2e8f0; }
+    .util-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Sticky Selected Encounter Tray */
+    .tray {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid #334155;
+      padding: 11px 14px calc(11px + env(safe-area-inset-bottom));
+      z-index: 80;
+      transform: translateY(115%);
+      transition: transform 0.22s ease;
+    }
+    .tray.visible { transform: translateY(0); }
+    .tray-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tray-info { min-width: 0; }
+    .tray-codes {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 65vw;
+    }
+    .tray-total {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--teal);
+      font-variant-numeric: tabular-nums;
+    }
+    .tray-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Bundle Modal */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(4px);
+      z-index: 120;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .overlay.open { display: flex; }
+    @media (min-width: 640px) {
+      .overlay { align-items: center; padding: 20px; }
+    }
+    .sheet {
+      width: 100%;
+      max-width: 580px;
+      max-height: 88vh;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 20px 20px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.45);
+    }
+    @media (min-width: 640px) {
+      .sheet { border-radius: 18px; }
+    }
+    .sheet-head {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .sheet-title { font-size: 1.05rem; font-weight: 800; color: #ffffff; }
+    .sheet-sub { font-size: 0.78rem; font-weight: 700; color: var(--teal); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sheet-body {
+      padding: 14px 18px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      flex: 1;
+    }
+    .field-block { margin-bottom: 12px; }
+    .field-lbl {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+    .text-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: var(--bg);
+      color: #ffffff;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .text-input:focus { border-color: var(--accent); }
+
+    .color-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .color-opt {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .color-opt.active { border-color: #ffffff; transform: scale(1.12); }
+
+    .picker-list {
+      max-height: 280px;
+      overflow-y: auto;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      background: var(--bg);
+      padding: 6px;
+    }
+    .pick-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+    .pick-row:hover { background: #172238; }
+    .pick-row input { width: 16px; height: 16px; accent-color: var(--teal); flex-shrink: 0; }
+    .pick-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 800;
+      color: #ffffff;
+      min-width: 52px;
+    }
+    .pick-desc { flex: 1; color: var(--text-muted); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pick-rvu { font-weight: 800; color: var(--teal); font-size: 0.76rem; font-variant-numeric: tabular-nums; }
+
+    .sheet-foot {
+      padding: 12px 18px calc(14px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .save-btn {
+      border: none;
+      background: var(--teal);
+      color: #070b14;
+      font-size: 0.88rem;
+      font-weight: 800;
+      padding: 9px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: #10b981;
+      color: #042f2e;
+      font-size: 0.84rem;
+      font-weight: 800;
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      z-index: 200;
+      transition: transform 0.2s ease;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="/" class="back-link">← Back to ChetMed</a>
+      <a href="/wrvu/" class="header-pill">📅 wRVU Tracker</a>
+    </header>
+
+    <!-- Quick Code Bundles Section -->
+    <div class="section-head">
+      <span class="section-label">Quick Code Bundles</span>
+      <span class="section-count" id="bundleCountLabel">0 Saved</span>
+    </div>
+
+    <div class="bundle-bar" id="bundleBar"></div>
+
+    <!-- Inline Bundle Preview Card -->
+    <div class="bundle-preview" id="bundlePreview">
+      <div class="bp-top">
+        <div>
+          <div class="bp-title" id="bpTitle"></div>
+          <div class="bp-note" id="bpNote"></div>
+        </div>
+        <div class="bp-total" id="bpTotal"></div>
+      </div>
+      <div class="bp-codes" id="bpCodes"></div>
+      <div class="bp-actions">
+        <button type="button" class="mini-btn teal" id="bpLogBtn">+ Log to Today</button>
+        <button type="button" class="mini-btn indigo" id="bpCopyBtn">Copy Codes</button>
+        <button type="button" class="mini-btn" id="bpLoadBtn">Select in Tray</button>
+        <button type="button" class="mini-btn" id="bpEditBtn">Edit</button>
+        <button type="button" class="mini-btn danger" id="bpDeleteBtn">Delete</button>
+      </div>
+    </div>
+
+    <!-- Live Search Bar -->
+    <div class="search-wrap">
+      <span class="search-icon" aria-hidden="true">🔍</span>
+      <input type="search" id="searchInput" class="search-input" placeholder="Search codes (e.g. 99214) or descriptions...">
+      <button type="button" id="searchClearBtn" class="search-clear" aria-label="Clear search">✕</button>
+    </div>
+
+    <div id="emptyMsg" class="empty-msg">No matching CPT/HCPCS codes found. Try a code number, keyword (e.g., <em>alcohol</em>, <em>joint</em>, <em>TCM</em>), or modifier.</div>
+
+    <!-- 7 Collapsible Category Accordions -->
+    <div id="categoriesContainer"></div>
+
+    <!-- Footer Note & Backup Utilities -->
+    <div class="util-footer">
+      <div class="util-note">
+        <strong>CY 2026 CMS MPFS wRVUs</strong> (non-QPP CF $33.4009). Effective <strong>Jan 1, 2027</strong>, CMS CF drops to $32.6286 and <strong>G2211</strong> transitions to Modifier <strong>B1</strong> (+16%) / <strong>B2</strong> (+32% ACO) with no standalone work RVU — verify against your payer &amp; contract schedule.
+      </div>
+      <div class="util-row">
+        <button type="button" class="mini-btn" id="expandAllBtn">Expand All</button>
+        <button type="button" class="mini-btn" id="collapseAllBtn">Collapse All</button>
+        <button type="button" class="mini-btn" id="exportBundlesBtn">⬇ Export Bundles</button>
+        <button type="button" class="mini-btn" id="importBundlesBtn">⬆ Import Bundles</button>
+        <input type="file" id="importFileInput" accept="application/json" class="hidden">
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Encounter Builder Tray -->
+  <div class="tray" id="tray">
+    <div class="tray-inner">
+      <div class="tray-info">
+        <div class="tray-codes" id="trayCodes"></div>
+        <div class="tray-total" id="trayTotal"></div>
+      </div>
+      <div class="tray-btns">
+        <button type="button" class="mini-btn teal" id="trayLogBtn">+ Log Today</button>
+        <button type="button" class="mini-btn indigo" id="traySaveBundleBtn">Save Bundle</button>
+        <button type="button" class="mini-btn" id="trayCopyBtn">Copy</button>
+        <button type="button" class="mini-btn danger" id="trayClearBtn">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create / Edit Bundle Modal -->
+  <div class="overlay" id="bundleOverlay">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="sheet-head">
+        <div>
+          <div class="sheet-title" id="modalTitle">New Coding Bundle</div>
+          <div class="sheet-sub" id="modalSummary">0 codes • 0.00 wRVU</div>
+        </div>
+        <button type="button" class="close-btn" id="closeModalBtn" aria-label="Close">✕</button>
+      </div>
+
+      <div class="sheet-body">
+        <div class="field-block">
+          <label for="bundleNameInput" class="field-lbl">Bundle Name</label>
+          <input type="text" id="bundleNameInput" class="text-input" placeholder="e.g., Medicare AWV + Chronic E/M">
+        </div>
+
+        <div class="field-block">
+          <label for="bundleNoteInput" class="field-lbl">Modifier / Billing Note (Optional)</label>
+          <input type="text" id="bundleNoteInput" class="text-input" placeholder="e.g., Append Mod 25 to 99214; document PHQ-9">
+        </div>
+
+        <div class="field-block">
+          <span class="field-lbl">Badge Color</span>
+          <div class="color-row" id="colorRow"></div>
+        </div>
+
+        <div class="field-block">
+          <label for="pickerSearchInput" class="field-lbl">Select Encounter Codes</label>
+          <input type="search" id="pickerSearchInput" class="text-input" placeholder="Filter codes..." style="margin-bottom:8px;">
+          <div class="picker-list" id="pickerList"></div>
+        </div>
+      </div>
+
+      <div class="sheet-foot">
+        <button type="button" class="mini-btn" id="cancelModalBtn">Cancel</button>
+        <button type="button" class="save-btn" id="saveBundleBtn">Save Bundle</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const STORE_BUNDLES = "chetmed_coding_bundles_v1";
+  const STORE_WRVU_LOGS = "chetmed_wrvu_logs_v2";
+  const STORE_WRVU_CF = "chetmed_wrvu_cf_v2";
+
+  // Codes natively counted in wrvu/index.html BASE_CODES
+  const WRVU_NATIVE_CODES = new Set([
+    "99213","99214","99215","99212","99203","99204","99205","99211",
+    "G2211","99395","99396","99397","99386","99495","99496","99497","99406"
+  ]);
+
+  const COLOR_OPTIONS = ["#2dd4bf", "#4ade80", "#c084fc", "#60a5fa", "#fb923c", "#facc15", "#fb7185"];
+
+  const CATEGORIES = [
+    { id: "em", label: "E&M OFFICE", pillClass: "pill-em" },
+    { id: "preventive", label: "PREVENTIVE/WELLNESS", pillClass: "pill-prev" },
+    { id: "procedures", label: "PROCEDURES", pillClass: "pill-proc" },
+    { id: "care", label: "CARE MANAGEMENT", pillClass: "pill-care" },
+    { id: "tcm", label: "TRANSITIONAL CARE", pillClass: "pill-tcm" },
+    { id: "screenings", label: "SCREENINGS/COUNSELING", pillClass: "pill-screen" },
+    { id: "acp", label: "ADVANCE PLANNING", pillClass: "pill-acp" }
+  ];
+
+  // Exact 33 codes matching screenshot counts: 8, 4, 6, 2, 2, 10, 1
+  const CODES = [
+    // E&M OFFICE (8)
+    { code: "99202", cat: "em", rvu: 0.93, isVisit: true, title: "New Patient • Straightforward", pearl: "Time: 15–29 min. Straightforward MDM (1 self-limited/minor problem, minimal data/risk)." },
+    { code: "99203", cat: "em", rvu: 1.60, isVisit: true, title: "New Patient • Low Complexity", pearl: "Time: 30–44 min. Low MDM (2+ minor or 1 stable chronic problem, low data/risk)." },
+    { code: "99204", cat: "em", rvu: 2.60, isVisit: true, title: "New Patient • Moderate Complexity", pearl: "Time: 45–59 min. Moderate MDM (2+ stable chronic conditions or 1 w/ Rx management)." },
+    { code: "99205", cat: "em", rvu: 3.50, isVisit: true, title: "New Patient • High Complexity", pearl: "Time: 60–74 min. High MDM (severe exacerbation or threat to life/bodily function)." },
+    { code: "99212", cat: "em", rvu: 0.70, isVisit: true, title: "Established • Straightforward", pearl: "Time: 10–19 min. Straightforward MDM (minor self-limited issue)." },
+    { code: "99213", cat: "em", rvu: 1.30, isVisit: true, title: "Established • Low Complexity", pearl: "Time: 20–29 min. Low MDM (1 stable chronic or acute uncomplicated problem). Add G2211 in 2026 if qualifying." },
+    { code: "99214", cat: "em", rvu: 1.92, isVisit: true, title: "Established • Moderate Complexity", pearl: "Time: 30–39 min. Moderate MDM (2+ stable chronic or acute w/ systemic sx, Rx management)." },
+    { code: "99215", cat: "em", rvu: 2.80, isVisit: true, title: "Established • High Complexity", pearl: "Time: 40–54 min. High MDM (severe exacerbation, drug therapy requiring intensive toxicity monitoring)." },
+
+    // PREVENTIVE/WELLNESS (4)
+    { code: "G0402", cat: "preventive", rvu: 2.60, isVisit: true, title: "Welcome to Medicare (IPPE)", pearl: "Once/lifetime within first 12 mos of Part B enrollment. Includes focused physical exam + HRA." },
+    { code: "G0438", cat: "preventive", rvu: 2.60, isVisit: true, title: "Initial Medicare Annual Wellness Visit", pearl: "Once/lifetime (>12 mos Part B; ≥12 mos after G0402). Pair separate problem E/M w/ Mod 25." },
+    { code: "G0439", cat: "preventive", rvu: 1.92, isVisit: true, title: "Subsequent Medicare AWV", pearl: "Once every 12 mos after initial AWV. Not a head-to-toe physical; update PPPS & screenings." },
+    { code: "99396", cat: "preventive", rvu: 1.90, isVisit: true, title: "Commercial Preventive Exam, Est. (40–64)", pearl: "Not covered by Original Medicare. Age siblings: 99395 (18–39, 1.75 wRVU) • 99397 (65+, 2.00 wRVU). Add Mod 25 to same-day E/M." },
+
+    // PROCEDURES (6)
+    { code: "20610", cat: "procedures", rvu: 0.77, isVisit: false, title: "Large Joint Injection / Aspiration (no US)", pearl: "CY 2026 wRVU. Knee, shoulder, hip, ankle. Use Mod 25 on same-day separate E/M; Mod 50 if bilateral." },
+    { code: "10060", cat: "procedures", rvu: 1.19, isVisit: false, title: "I&D Abscess / Cyst, Simple", pearl: "CY 2026 wRVU. Simple single incision & drainage. Use 10061 for complicated/multiple." },
+    { code: "11102", cat: "procedures", rvu: 0.64, isVisit: false, title: "Tangential (Shave) Biopsy, Single", pearl: "CY 2026 wRVU. First lesion; add +11103 for each add'l tangential biopsy. Punch single = 11104 (0.81)." },
+    { code: "12001", cat: "procedures", rvu: 0.82, isVisit: false, title: "Simple Wound Repair, ≤ 2.5 cm", pearl: "CY 2026 wRVU. Scalp, neck, axilla, trunk, extremities (incl. hands/feet). Simple 1-layer closure." },
+    { code: "17110", cat: "procedures", rvu: 0.68, isVisit: false, title: "Destroy Benign Lesions / Warts (1–14)", pearl: "CY 2026 wRVU. Cryotherapy, electrocautery, etc. Up to 14 lesions (warts, SKs, skin tags)." },
+    { code: "69210", cat: "procedures", rvu: 0.59, isVisit: false, title: "Impacted Cerumen Removal, Unilateral", pearl: "CY 2026 wRVU. Requires physician instrumentation (curette/suction); lavage alone is bundled in E/M." },
+
+    // CARE MANAGEMENT (2)
+    { code: "G2211", cat: "care", rvu: 0.33, isVisit: false, flag: "warn", flagText: "2027 → B1/B2", title: "Visit Complexity Add-On (Longitudinal Care)", pearl: "CY 2026: 0.33 wRVU on office E/M. Retires Jan 1, 2027 → Modifier B1 (+16%) / B2 (+32% ACO) with 0 standalone wRVUs." },
+    { code: "99490", cat: "care", rvu: 1.00, isVisit: false, title: "Chronic Care Management (First 20 min/mo)", pearl: "2+ chronic conditions expected ≥12 mos, non-face-to-face clinical staff time, documented consent & care plan." },
+
+    // TRANSITIONAL CARE (2)
+    { code: "99495", cat: "tcm", rvu: 2.78, isVisit: true, title: "TCM • Moderate Complexity (14-Day)", pearl: "Interactive contact ≤2 business days of discharge + face-to-face visit ≤14 calendar days + med rec." },
+    { code: "99496", cat: "tcm", rvu: 3.79, isVisit: true, title: "TCM • High Complexity (7-Day)", pearl: "Interactive contact ≤2 business days of discharge + face-to-face visit ≤7 calendar days + high MDM." },
+
+    // SCREENINGS/COUNSELING (10)
+    { code: "G0444", cat: "screenings", rvu: 0.18, isVisit: false, title: "Annual Depression Screening (PHQ-2/9)", pearl: "Primary care setting, annual. Often billed w/ subsequent AWV (G0439) or preventive E/M; no Medicare copay." },
+    { code: "G0442", cat: "screenings", rvu: 0.18, isVisit: false, title: "Annual Alcohol Misuse Screening (15 min)", pearl: "Validated tool (e.g., AUDIT-C), once/yr. Primary care setting; document screening & time." },
+    { code: "G0443", cat: "screenings", rvu: 0.45, isVisit: false, title: "Brief Alcohol Misuse Counseling (15 min)", pearl: "Positive G0442 screen. Max 4 sessions/yr. Document counseling separately from G0442 time." },
+    { code: "G0445", cat: "screenings", rvu: 0.45, isVisit: false, title: "High-Intensity STI Counseling (30 min)", pearl: "Individual face-to-face counseling for increased STI risk; max 2 sessions/yr (semi-annual)." },
+    { code: "G0446", cat: "screenings", rvu: 0.45, isVisit: false, title: "Intensive CVD Behavioral Therapy (15 min)", pearl: "Annual face-to-face counseling: BP screening, diet, aspirin discussion when indicated." },
+    { code: "G0447", cat: "screenings", rvu: 0.45, isVisit: false, title: "Intensive Obesity Counseling (15 min)", pearl: "Medicare BMI ≥30. Face-to-face dietary/behavioral therapy; document BMI, plan & ≥8 min rule." },
+    { code: "G0136", cat: "screenings", rvu: 0.18, isVisit: false, flag: "new", flagText: "Updated 2026", title: "Physical Activity & Nutrition Assessment", pearl: "Rewritten Jan 2026 (replaced SDOH). Standardized tool (e.g., Mini-EAT/PAVS), 5–15 min, max q6mo w/ E/M." },
+    { code: "99406", cat: "screenings", rvu: 0.24, isVisit: false, title: "Tobacco Cessation Counseling (3–10 min)", pearl: "Intermediate counseling; document exact minutes (≥3 min) + quit plan. Max 8 sessions/12 mos." },
+    { code: "99407", cat: "screenings", rvu: 0.50, isVisit: false, title: "Tobacco Cessation Counseling (>10 min)", pearl: "Intensive counseling; document >10 min + pharmacotherapy/quit resources. Max 8 sessions/12 mos." },
+    { code: "99401", cat: "screenings", rvu: 0.48, isVisit: false, title: "Preventive Risk Counseling (~15 min)", pearl: "Commercial payer risk-reduction counseling separate from E/M; not typically covered by Original Medicare." },
+
+    // ADVANCE PLANNING (1)
+    { code: "99497", cat: "acp", rvu: 1.50, isVisit: false, title: "Advance Care Planning (First 30 min)", pearl: "≥16 min face-to-face w/ patient/surrogate. Add Mod 33 w/ Medicare AWV for waived copay. Extra 30 min = +99498." }
+  ];
+
+  const DEFAULT_BUNDLES = [
+    {
+      id: "starter-awv-em",
+      name: "AWV + Chronic F/U",
+      note: "Append Mod 25 to 99214 • Add Mod 33 to 99497 if waived w/ AWV",
+      color: "#4ade80",
+      codes: ["G0439", "99214", "G2211", "G0444", "G0446"]
+    },
+    {
+      id: "starter-tcm",
+      name: "Hospital Discharge (TCM)",
+      note: "Contact ≤2 business days • 7-day visit + med rec",
+      color: "#fb923c",
+      codes: ["99496", "G0136"]
+    },
+    {
+      id: "starter-joint",
+      name: "Joint Inj. + Problem E/M",
+      note: "Append Mod 25 to 99214 for separate MDM",
+      color: "#c084fc",
+      codes: ["99214", "20610"]
+    }
+  ];
+
+  const CODE_MAP = Object.fromEntries(CODES.map(c => [c.code, c]));
+
+  function esc(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function loadBundles() {
+    try {
+      const raw = localStorage.getItem(STORE_BUNDLES);
+      if (raw === null) {
+        localStorage.setItem(STORE_BUNDLES, JSON.stringify(DEFAULT_BUNDLES));
+        return [...DEFAULT_BUNDLES];
+      }
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  let bundles = loadBundles();
+  let openCats = new Set();
+  let selectedCodes = [];
+  let activeBundleId = null;
+
+  // Modal state
+  let editingBundleId = null;
+  let modalCodes = new Set();
+  let modalColor = COLOR_OPTIONS[0];
+
+  function saveBundles() {
+    localStorage.setItem(STORE_BUNDLES, JSON.stringify(bundles));
+  }
+
+  function getCfRate() {
+    const val = parseFloat(localStorage.getItem(STORE_WRVU_CF));
+    return Number.isFinite(val) && val > 0 ? val : 48;
+  }
+
+  function sumCodes(list) {
+    return list.reduce((acc, code) => acc + (CODE_MAP[code] ? CODE_MAP[code].rvu : 0), 0);
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  async function copyText(text, label) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(label || `Copied: ${text}`);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast(label || `Copied: ${text}`);
+    }
+  }
+
+  function logCodesToTodayWrvu(codeList, sourceLabel) {
+    if (!codeList.length) return;
+    const now = new Date();
+    const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+    let logs = {};
+    try {
+      logs = JSON.parse(localStorage.getItem(STORE_WRVU_LOGS) || "{}") || {};
+    } catch {
+      logs = {};
+    }
+    if (!logs[key]) logs[key] = { counts: {}, manualVisits: 0, manualRvu: 0, note: "" };
+    if (!logs[key].counts) logs[key].counts = {};
+
+    let addedRvu = 0;
+    const manualExtras = [];
+
+    codeList.forEach(code => {
+      const info = CODE_MAP[code];
+      if (!info) return;
+      addedRvu += info.rvu;
+      if (WRVU_NATIVE_CODES.has(code)) {
+        logs[key].counts[code] = (parseInt(logs[key].counts[code] || 0, 10) || 0) + 1;
+      } else {
+        logs[key].manualRvu = parseFloat(((parseFloat(logs[key].manualRvu || 0) || 0) + info.rvu).toFixed(2));
+        if (info.isVisit) {
+          logs[key].manualVisits = (parseInt(logs[key].manualVisits || 0, 10) || 0) + 1;
+        }
+        manualExtras.push(code);
+      }
+    });
+
+    if (manualExtras.length) {
+      const tag = sourceLabel ? `${sourceLabel} (${manualExtras.join(", ")})` : manualExtras.join(", ");
+      logs[key].note = logs[key].note ? `${logs[key].note}; ${tag}` : tag;
+    }
+
+    localStorage.setItem(STORE_WRVU_LOGS, JSON.stringify(logs));
+    showToast(`Logged +${addedRvu.toFixed(2)} wRVU to today's tracker!`);
+  }
+
+  /* Render Bundles Bar & Preview */
+  function renderBundles() {
+    const bar = document.getElementById("bundleBar");
+    document.getElementById("bundleCountLabel").textContent = `${bundles.length} Saved`;
+
+    let html = `<button type="button" class="new-bundle-btn" id="newBundleBtn">+ New Bundle</button>`;
+    bundles.forEach(b => {
+      const total = sumCodes(b.codes || []);
+      const isActive = activeBundleId === b.id;
+      html += `
+        <button type="button" class="bundle-chip ${isActive ? "active" : ""}" data-bid="${esc(b.id)}">
+          <span class="bundle-dot" style="background:${esc(b.color || "#38bdf8")}"></span>
+          <span>${esc(b.name)}</span>
+          <span class="bundle-rvu">${total.toFixed(2)}</span>
+        </button>
+      `;
+    });
+    bar.innerHTML = html;
+
+    document.getElementById("newBundleBtn").addEventListener("click", () => openBundleModal(null));
+    bar.querySelectorAll("[data-bid]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.bid;
+        activeBundleId = (activeBundleId === id) ? null : id;
+        renderBundles();
+      });
+    });
+
+    const preview = document.getElementById("bundlePreview");
+    const active = bundles.find(b => b.id === activeBundleId);
+    if (!active) {
+      preview.classList.remove("open");
+      return;
+    }
+    const total = sumCodes(active.codes || []);
+    const cf = getCfRate();
+    document.getElementById("bpTitle").textContent = active.name;
+    document.getElementById("bpNote").textContent = active.note || "Tap Copy Codes or Log to Today's wRVU tracker.";
+    document.getElementById("bpTotal").textContent = `${total.toFixed(2)} wRVU • $${Math.round(total * cf)}`;
+    document.getElementById("bpCodes").innerHTML = (active.codes || []).map(c => {
+      const info = CODE_MAP[c];
+      return `<span class="bp-code-tag">${esc(c)}${info ? ` (${info.rvu.toFixed(2)})` : ""}</span>`;
+    }).join("");
+    preview.classList.add("open");
+  }
+
+  /* Render Categories & Filtered Codes */
+  function renderCategories() {
+    const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    document.getElementById("searchClearBtn").classList.toggle("visible", q.length > 0);
+    const container = document.getElementById("categoriesContainer");
+    let anyMatch = false;
+    let html = "";
+
+    CATEGORIES.forEach(cat => {
+      const catCodes = CODES.filter(item => item.cat === cat.id).filter(item => {
+        if (!q) return true;
+        return (
+          item.code.toLowerCase().includes(q) ||
+          item.title.toLowerCase().includes(q) ||
+          item.pearl.toLowerCase().includes(q) ||
+          cat.label.toLowerCase().includes(q)
+        );
+      });
+
+      if (q && catCodes.length === 0) return;
+      if (catCodes.length > 0) anyMatch = true;
+
+      const isOpen = q ? true : openCats.has(cat.id);
+      const countText = `${catCodes.length} ${catCodes.length === 1 ? "Code" : "Codes"}`;
+
+      html += `
+        <div class="cat-card ${isOpen ? "open" : ""}" data-cat="${cat.id}">
+          <button type="button" class="cat-header" data-toggle="${cat.id}" aria-expanded="${isOpen}">
+            <div class="cat-left">
+              <span class="cat-pill ${cat.pillClass}">${esc(cat.label)}</span>
+              <span class="cat-count">${countText}</span>
+            </div>
+            <span class="chevron" aria-hidden="true">⌄</span>
+          </button>
+          <div class="cat-body">
+            ${catCodes.map(item => {
+              const isSel = selectedCodes.includes(item.code);
+              const flagHtml = item.flag
+                ? `<span class="flag-badge ${item.flag === "warn" ? "flag-warn" : "flag-new"}">${esc(item.flagText)}</span>`
+                : "";
+              return `
+                <div class="code-item ${isSel ? "selected" : ""}">
+                  <div class="code-row-top">
+                    <div style="min-width:0">
+                      <div class="code-badges">
+                        <span class="code-id">${esc(item.code)}</span>
+                        <span class="rvu-badge">${item.rvu.toFixed(2)} wRVU</span>
+                        ${flagHtml}
+                      </div>
+                      <div class="code-title">${esc(item.title)}</div>
+                    </div>
+                    <div class="code-actions">
+                      <button type="button" class="act-btn" data-copy="${esc(item.code)}">Copy</button>
+                      <button type="button" class="act-btn add ${isSel ? "active" : ""}" data-sel="${esc(item.code)}">${isSel ? "✓ Added" : "+ Add"}</button>
+                    </div>
+                  </div>
+                  <div class="code-meta">${esc(item.pearl)}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    });
+
+    container.innerHTML = html;
+    document.getElementById("emptyMsg").classList.toggle("visible", !anyMatch);
+
+    container.querySelectorAll("[data-toggle]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (q) return;
+        const id = btn.dataset.toggle;
+        if (openCats.has(id)) openCats.delete(id);
+        else openCats.add(id);
+        renderCategories();
+      });
+    });
+
+    container.querySelectorAll("[data-copy]").forEach(btn => {
+      btn.addEventListener("click", () => copyText(btn.dataset.copy, `Copied ${btn.dataset.copy}`));
+    });
+
+    container.querySelectorAll("[data-sel]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const code = btn.dataset.sel;
+        if (selectedCodes.includes(code)) selectedCodes = selectedCodes.filter(c => c !== code);
+        else selectedCodes.push(code);
+        renderCategories();
+        renderTray();
+      });
+    });
+  }
+
+  /* Selected Encounter Tray */
+  function renderTray() {
+    const tray = document.getElementById("tray");
+    if (!selectedCodes.length) {
+      tray.classList.remove("visible");
+      return;
+    }
+    const total = sumCodes(selectedCodes);
+    const cf = getCfRate();
+    document.getElementById("trayCodes").textContent = selectedCodes.join(", ");
+    document.getElementById("trayTotal").textContent = `${selectedCodes.length} ${selectedCodes.length === 1 ? "code" : "codes"} • ${total.toFixed(2)} wRVU (~$${Math.round(total * cf)})`;
+    tray.classList.add("visible");
+  }
+
+  /* Bundle Create/Edit Modal */
+  function openBundleModal(bundleId, prefillCodes) {
+    editingBundleId = bundleId;
+    modalCodes = new Set();
+    document.getElementById("pickerSearchInput").value = "";
+
+    if (bundleId) {
+      const b = bundles.find(x => x.id === bundleId);
+      if (!b) return;
+      document.getElementById("modalTitle").textContent = "Edit Coding Bundle";
+      document.getElementById("bundleNameInput").value = b.name || "";
+      document.getElementById("bundleNoteInput").value = b.note || "";
+      modalColor = b.color || COLOR_OPTIONS[0];
+      (b.codes || []).forEach(c => modalCodes.add(c));
+    } else {
+      document.getElementById("modalTitle").textContent = "New Coding Bundle";
+      document.getElementById("bundleNameInput").value = "";
+      document.getElementById("bundleNoteInput").value = "";
+      modalColor = COLOR_OPTIONS[bundles.length % COLOR_OPTIONS.length];
+      (prefillCodes || []).forEach(c => modalCodes.add(c));
+    }
+
+    renderModalColors();
+    renderPickerList();
+    updateModalSummary();
+    document.getElementById("bundleOverlay").classList.add("open");
+    setTimeout(() => document.getElementById("bundleNameInput").focus(), 100);
+  }
+
+  function closeBundleModal() {
+    document.getElementById("bundleOverlay").classList.remove("open");
+    editingBundleId = null;
+  }
+
+  function renderModalColors() {
+    const row = document.getElementById("colorRow");
+    row.innerHTML = COLOR_OPTIONS.map(c => `
+      <button type="button" class="color-opt ${modalColor === c ? "active" : ""}" style="background:${c}" data-col="${c}" aria-label="Choose color ${c}"></button>
+    `).join("");
+    row.querySelectorAll("[data-col]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        modalColor = btn.dataset.col;
+        renderModalColors();
+      });
+    });
+  }
+
+  function updateModalSummary() {
+    const arr = [...modalCodes];
+    document.getElementById("modalSummary").textContent = `${arr.length} ${arr.length === 1 ? "code" : "codes"} • ${sumCodes(arr).toFixed(2)} wRVU`;
+  }
+
+  function renderPickerList() {
+    const q = document.getElementById("pickerSearchInput").value.trim().toLowerCase();
+    const list = document.getElementById("pickerList");
+    const filtered = CODES.filter(item =>
+      !q ||
+      item.code.toLowerCase().includes(q) ||
+      item.title.toLowerCase().includes(q)
+    );
+    list.innerHTML = filtered.map(item => `
+      <label class="pick-row">
+        <input type="checkbox" value="${esc(item.code)}" ${modalCodes.has(item.code) ? "checked" : ""}>
+        <span class="pick-code">${esc(item.code)}</span>
+        <span class="pick-desc">${esc(item.title)}</span>
+        <span class="pick-rvu">${item.rvu.toFixed(2)}</span>
+      </label>
+    `).join("");
+
+    list.querySelectorAll("input[type='checkbox']").forEach(cb => {
+      cb.addEventListener("change", () => {
+        if (cb.checked) modalCodes.add(cb.value);
+        else modalCodes.delete(cb.value);
+        updateModalSummary();
+      });
+    });
+  }
+
+  /* Bind Controls */
+  document.getElementById("searchInput").addEventListener("input", renderCategories);
+  document.getElementById("searchClearBtn").addEventListener("click", () => {
+    document.getElementById("searchInput").value = "";
+    renderCategories();
+  });
+
+  document.getElementById("expandAllBtn").addEventListener("click", () => {
+    CATEGORIES.forEach(c => openCats.add(c.id));
+    renderCategories();
+  });
+  document.getElementById("collapseAllBtn").addEventListener("click", () => {
+    openCats.clear();
+    renderCategories();
+  });
+
+  /* Bundle Preview Actions */
+  document.getElementById("bpLogBtn").addEventListener("click", () => {
+    const b = bundles.find(x => x.id === activeBundleId);
+    if (b) logCodesToTodayWrvu(b.codes || [], b.name);
+  });
+  document.getElementById("bpCopyBtn").addEventListener("click", () => {
+    const b = bundles.find(x => x.id === activeBundleId);
+    if (b) copyText((b.codes || []).join(", "), `Copied ${b.name}`);
+  });
+  document.getElementById("bpLoadBtn").addEventListener("click", () => {
+    const b = bundles.find(x => x.id === activeBundleId);
+    if (!b) return;
+    selectedCodes = [...(b.codes || [])];
+    renderCategories();
+    renderTray();
+    showToast(`Loaded ${selectedCodes.length} codes into tray`);
+  });
+  document.getElementById("bpEditBtn").addEventListener("click", () => {
+    if (activeBundleId) openBundleModal(activeBundleId);
+  });
+  document.getElementById("bpDeleteBtn").addEventListener("click", () => {
+    const b = bundles.find(x => x.id === activeBundleId);
+    if (!b || !confirm(`Delete bundle "${b.name}"?`)) return;
+    bundles = bundles.filter(x => x.id !== activeBundleId);
+    activeBundleId = null;
+    saveBundles();
+    renderBundles();
+    showToast("Bundle deleted");
+  });
+
+  /* Tray Actions */
+  document.getElementById("trayLogBtn").addEventListener("click", () => {
+    logCodesToTodayWrvu(selectedCodes, "Quick Coder");
+  });
+  document.getElementById("traySaveBundleBtn").addEventListener("click", () => {
+    openBundleModal(null, selectedCodes);
+  });
+  document.getElementById("trayCopyBtn").addEventListener("click", () => {
+    copyText(selectedCodes.join(", "));
+  });
+  document.getElementById("trayClearBtn").addEventListener("click", () => {
+    selectedCodes = [];
+    renderCategories();
+    renderTray();
+  });
+
+  /* Modal Actions */
+  document.getElementById("pickerSearchInput").addEventListener("input", renderPickerList);
+  document.getElementById("closeModalBtn").addEventListener("click", closeBundleModal);
+  document.getElementById("cancelModalBtn").addEventListener("click", closeBundleModal);
+  document.getElementById("bundleOverlay").addEventListener("click", e => {
+    if (e.target.id === "bundleOverlay") closeBundleModal();
+  });
+
+  document.getElementById("saveBundleBtn").addEventListener("click", () => {
+    const name = document.getElementById("bundleNameInput").value.trim();
+    const note = document.getElementById("bundleNoteInput").value.trim();
+    const codeArr = [...modalCodes];
+
+    if (!name) {
+      document.getElementById("bundleNameInput").focus();
+      showToast("Please enter a bundle name");
+      return;
+    }
+    if (!codeArr.length) {
+      showToast("Select at least 1 code");
+      return;
+    }
+
+    if (editingBundleId) {
+      const idx = bundles.findIndex(x => x.id === editingBundleId);
+      if (idx !== -1) {
+        bundles[idx] = { ...bundles[idx], name, note, color: modalColor, codes: codeArr };
+        activeBundleId = editingBundleId;
+      }
+    } else {
+      const newId = "b-" + Date.now();
+      bundles.push({ id: newId, name, note, color: modalColor, codes: codeArr });
+      activeBundleId = newId;
+    }
+
+    saveBundles();
+    closeBundleModal();
+    renderBundles();
+    showToast("Bundle saved!");
+  });
+
+  /* Export / Import Bundles */
+  document.getElementById("exportBundlesBtn").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify({ version: 1, bundles }, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "chetmed-coding-bundles.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  document.getElementById("importBundlesBtn").addEventListener("click", () => {
+    document.getElementById("importFileInput").click();
+  });
+
+  document.getElementById("importFileInput").addEventListener("change", e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        const list = Array.isArray(parsed) ? parsed : parsed.bundles;
+        if (!Array.isArray(list)) throw new Error("bad format");
+        bundles = list;
+        activeBundleId = null;
+        saveBundles();
+        renderBundles();
+        showToast(`Imported ${bundles.length} bundles!`);
+      } catch {
+        alert("Invalid coding bundles JSON file.");
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file);
+  });
+
+  renderBundles();
+  renderCategories();
+  renderTray();
+})();
+</script>
+</body>
+</html>
