@@ -331,7 +331,7 @@
       </div>
 
       <div class="filter-pills" id="filterPills">
-        <button type="button" class="filter-btn active" data-cat="all" onclick="setCategory('all', this)">All (19)</button>
+        <button type="button" class="filter-btn active" data-cat="all" onclick="setCategory('all', this)">All (20)</button>
         <button type="button" class="filter-btn" data-cat="antibiotics" onclick="setCategory('antibiotics', this)">Antibiotics</button>
         <button type="button" class="filter-btn" data-cat="metabolic" onclick="setCategory('metabolic', this)">Metabolic</button>
         <button type="button" class="filter-btn" data-cat="med-calc" onclick="setCategory('med-calc', this)">Med Calc</button>
@@ -344,7 +344,7 @@
     <main id="dashboardContainer"></main>
 
     <div id="emptyState" class="empty-state">
-      No clinical tools matched your search. Tap <strong>All</strong> or clear the search box to view all 19 apps.
+      No clinical tools matched your search. Tap <strong>All</strong> or clear the search box to view all 20 apps.
     </div>
 
     <footer>
@@ -535,10 +535,17 @@ const CATEGORIES = [
       },
       {
         title: 'Outpatient wRVU',
-        desc: 'E/M 99202–99215, preventive visits & G2211 wRVU productivity tracker',
+        desc: 'Annual goal, productivity trends, calendar & CPT/E&M wRVU tracker',
         href: '/wrvu/',
         icon: '📈',
-        keywords: 'outpatient wrvu rvu 99213 99214 99215 g2211 billing productivity'
+        keywords: 'outpatient wrvu rvu 99213 99214 99215 g2211 billing productivity calendar goal trends cpt'
+      },
+      {
+        title: 'Quick Coding & Bundles',
+        desc: 'CPT/HCPCS lookup, CY 2026 wRVUs & custom encounter bundles',
+        href: '/coding/',
+        icon: '🏷️',
+        keywords: 'quick coding bundles cpt hcpcs lookup wrvu billing modifiers e&m awv tcm g2211 b1 b2 g0136 procedure 20610'
       }
     ]
   }
