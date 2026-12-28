@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rchetram-clinical-v27';
+const CACHE_NAME = 'rchetram-clinical-v28';
 
 const ASSETS_TO_CACHE = [
 '/',
